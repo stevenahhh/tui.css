@@ -1,15 +1,15 @@
-/* 상자 배치. DOM을 읽기만 하고 그리지 않는다. 웹(src/web.js)과 터미널(src/term/)이 결과를 각각 그린다.
+/* Box layout. Reads the DOM and draws nothing; the web (src/web.js) and the terminal (src/term/) each draw the result.
 
-   ctx: { w, h: 한 칸의 픽셀 크기, cols, styles: Map,
-          image(img) -> { w, h } | { state }, live(node, 칸) -> 줄 수 }
-   놓인 상자: { view, x, y, w, h }. x와 y는 부모가 준 자리 안에서의 위치, h는 바깥 여백까지 합친 줄 수다
+   ctx: { w, h: pixel size of a cell, cols, styles: Map,
+          image(img) -> { w, h } | { state }, live(node, cells) -> rows }
+   Placed box: { view, x, y, w, h }. x and y are relative to the space given by the parent; h includes the margins
    view: { kind: 'box' | 'text' | 'column' | 'scroll' | 'photo' | 'live' | 'field', w, h, ... } */
 import { cut, cutRow, hardWrap, natural, pad, width, wrap } from './cells.js'
 import { ELEMENT, SKIP, TEXT, gauge, inline, isActive, join } from './inline.js'
 import { styleOf } from './style.js'
 
 const BLOCK = 'address,article,aside,blockquote,details,dd,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hr,img,li,main,nav,ol,p,pre,section,table,textarea,ul,tui-live'
-/* 글자로 바꿀 수 없는 요소 */
+/* Elements that cannot be turned into text */
 export const LIVE = 'iframe,video,audio,canvas,svg,object,embed,.live'
 
 const isBlock = (ctx, n) => {
@@ -23,7 +23,7 @@ const textBox = (rows, w, align) => place({ kind: 'text', rows: align ? rows.map
 const column = (ch, x, y, h, c) => ({ x, y, view: { kind: 'column', ch, w: 1, h, c } })
 const fill = (boxes, h) => ({ boxes, h })
 
-/* 자식을 문장 묶음과 블록으로 나눈다 */
+/* Splits children into runs of text and blocks */
 function units(ctx, node, st, except) {
   const out = []
   let run = []
@@ -152,7 +152,7 @@ function hstack(ctx, node, s, w, h, st) {
     const own = k.segs ? natural(k.segs) : k.s.ratio === 1 ? w : k.s.ratio ? Math.floor((w - gap * (kids.length - 1)) * k.s.ratio) : k.s.w ?? (k.s.grow ? 0 : naturalWidth(ctx, k.node))
     k.w = Math.min(w, own + num(k.s.ml) + num(k.s.mr))
   }
-  // 폭이 모자라면 다음 줄로 넘긴다
+  // Move to the next line when there is no room
   const lines = [[]]
   let used = 0
   for (const k of kids) {
@@ -239,7 +239,7 @@ function table(ctx, node, max, st) {
   ]
 }
 
-/* 이미지는 원본 해상도로 보여 주고 차지하는 자리만 칸에 맞춘다 */
+/* Images keep their original resolution; only the space they take is fitted to the grid */
 function photo(ctx, node, w) {
   const known = ctx.image(node), link = node.closest('a[href]')
   if (!known.w) {
@@ -252,7 +252,7 @@ function photo(ctx, node, w) {
   return fill([place({ kind: 'photo', node, link, w: cols, h: rows })], rows)
 }
 
-/* 스크롤 막대의 길이와 위치. 웹과 터미널이 같은 모양으로 그린다 */
+/* Length and position of the scrollbar thumb, shared by the web and the terminal */
 export function thumb(rows, total, top) {
   const long = Math.max(1, Math.round(rows * rows / total))
   return { long, at: Math.round(top / (total - rows) * (rows - long)) }

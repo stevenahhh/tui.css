@@ -23,13 +23,13 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun install --frozen-lockfile
-      - name: tui.js가 src/와 같은지 확인
+      - name: Check that tui.js matches src/
         run: |
           bun run build
           git diff --exit-code -- tui.js
-      - name: 문서 만들기
+      - name: Build the documentation
         run: bun run docs
-      - name: 모든 문서를 터미널 브라우저로 열기
+      - name: Open every page with the terminal browser
         run: |
           for page in _site/*.html _site/examples/blog/index.html; do
             bun src/term/main.js "$page" > /dev/null || { echo "$page"; exit 1; }

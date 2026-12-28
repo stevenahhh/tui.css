@@ -1,23 +1,23 @@
-<h2 id="basic">기본</h2>
-<p>로그나 긴 목록을 한정된 자리에 보여 줄 때는 높이를 정하고 <code>scroll</code>을 지정합니다. <code>panel</code>이 함께 있으면 오른쪽 테두리가 스크롤 막대를 겸합니다. 휠을 굴리면 줄 단위로 이동하므로 글자가 반쯤 잘린 채 멈추지 않습니다.</p>
+<h2 id="basic">Basic</h2>
+<p>Add <code>scroll</code> to an element with a fixed height. Together with <code>panel</code>, it shows a scrollbar on the right border.</p>
 <example>
-  <ol class="panel scroll h-6 px-1" data-title="기록">
-    <li>서버 시작</li><li>설정 읽기</li><li>데이터베이스 연결</li><li>작업 대기</li>
-    <li>요청 1</li><li>요청 2</li><li>요청 3</li><li>종료</li>
+  <ol class="panel scroll h-6 px-1" data-title="Log">
+    <li>Server started</li><li>Reading settings</li><li>Connecting to database</li><li>Waiting for jobs</li>
+    <li>Request 1</li><li>Request 2</li><li>Request 3</li><li>Stopped</li>
   </ol>
 </example>
 
-<h2 id="height">높이를 정하는 방법</h2>
+<h2 id="height">Setting the height</h2>
 <ul>
-  <li>항상 같은 크기로 두려면 <code>h-N</code>에 줄 수를 지정합니다.</li>
-  <li>창 크기를 따라가게 하려면 <code>tui-screen</code> 안에 두고 <code>grow</code>를 씁니다.</li>
+  <li>Use <code>h-N</code> for a fixed number of rows.</li>
+  <li>Inside <code>tui-screen</code>, use <code>grow</code> to fill the remaining height.</li>
 </ul>
-<p>둘 중 하나도 없으면 상자가 내용만큼 늘어나서 <code>scroll</code>의 효과가 나타나지 않습니다.</p>
+<p>Without a height, <code>scroll</code> has no effect and all the content is shown.</p>
 
-<h2 id="position">위치 읽기와 바꾸기</h2>
-<p>실제로 움직이는 것은 화면에 그린 복사본이라 원본의 <code>scrollTop</code>을 바꿔도 변화가 없습니다. 대신 <code>TUI.scrollTop</code>을 호출하세요. 픽셀이 아닌 줄 번호를 주고받습니다.</p>
+<h2 id="position">Reading and changing the position</h2>
+<p>Use <code>TUI.scrollTop</code> instead of <code>scrollTop</code> on the original element. It counts rows.</p>
 <code-block lang="js">
 const log = document.querySelector('#log')
-TUI.scrollTop(log)      // 현재 위치
-TUI.scrollTop(log, 0)   // 맨 위로
+TUI.scrollTop(log)      // current position
+TUI.scrollTop(log, 0)   // go to the top
 </code-block>

@@ -1,30 +1,28 @@
-<h2 id="padding">안쪽 여백</h2>
-<p><code>p</code> 뒤에 방향과 크기를 이어 씁니다.</p>
-<classes head="클래스|적용 위치">
-p-N|상하좌우
-px-N|왼쪽과 오른쪽
-py-N|위와 아래
-pt-N pr-N pb-N pl-N|위, 오른쪽, 아래, 왼쪽
+<h2 id="padding">Padding</h2>
+<classes head="Class|Sides">
+p-N|All
+px-N|Left and right
+py-N|Top and bottom
+pt-N pr-N pb-N pl-N|Top, right, bottom, left
 </classes>
 <example>
-  <div class="panel px-4 py-1">좌우 4칸, 위아래 1줄</div>
+  <div class="panel px-4 py-1">4 cells on each side, 1 row above and below</div>
 </example>
-<p>칸은 세로로 긴 직사각형입니다. 1줄의 높이가 1칸의 폭보다 두 배 넘게 크기 때문에 사방에 같은 값을 주면 위아래가 더 넓어 보입니다. 여백을 고르게 보이려면 <code>p-1</code> 대신 <code>px-2 py-1</code>을 쓰세요.</p>
+<p>A row is more than twice as tall as a cell is wide, so <code>px-2 py-1</code> looks more even than <code>p-1</code>.</p>
 
-<h2 id="margin">바깥 여백</h2>
-<p>요소 바깥쪽을 띄울 때는 첫 글자만 <code>m</code>으로 바꿉니다. 일반 CSS와 달리 위아래로 만난 여백이 하나로 합쳐지지 않으므로 두 값을 더한 만큼 벌어집니다.</p>
+<h2 id="margin">Margin</h2>
+<p>Replace <code>p</code> with <code>m</code>. Vertical margins do not collapse; they add up.</p>
 <example>
-  <p>첫째 문단</p>
-  <p class="mt-1">위에 1줄을 띄운 문단</p>
+  <p>First paragraph</p>
+  <p class="mt-1">One row below the first</p>
 </example>
 
-<h2 id="auto">자동 여백</h2>
-<p>남은 공간을 여백으로 채워 요소의 위치를 정합니다.</p>
-<classes head="클래스|동작">
-mx-auto|중앙에 놓기, 폭을 함께 정해야 함
-ml-auto|오른쪽 끝에 놓기
+<h2 id="auto">Auto margins</h2>
+<classes head="Class|Effect">
+mx-auto|Centers the element; also set a width
+ml-auto|Pushes the element to the right
 </classes>
 <example>
-  <div class="row"><span>왼쪽</span><span class="ml-auto">오른쪽</span></div>
-  <div class="panel w-20 mx-auto text-center">가운데</div>
+  <div class="row"><span>Left</span><span class="ml-auto">Right</span></div>
+  <div class="panel w-20 mx-auto text-center">Center</div>
 </example>

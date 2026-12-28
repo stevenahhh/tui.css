@@ -1,21 +1,21 @@
 <h2 id="prose">prose</h2>
-<p>마크다운을 HTML로 변환해 보여 주는 블로그나 문서라면 부모 요소에 <code>prose</code> 하나만 지정하세요. 문단과 목록 사이에 1줄씩 간격이 생겨 요소마다 여백을 줄 필요가 없습니다.</p>
+<p><code>prose</code> puts one empty row between children. It suits HTML converted from Markdown.</p>
 <example>
   <article class="prose">
-    <h3>작은 제목</h3>
-    <p>본문에 <a href="#prose">링크</a>와 <code>코드</code>를 씁니다.</p>
-    <ul><li>목록</li><li>목록<ul><li>안쪽 목록</li></ul></li></ul>
-    <ol><li>순서가 있는 목록</li><li>둘째</li></ol>
-    <blockquote>인용문</blockquote>
+    <h3>Small heading</h3>
+    <p>Text with a <a href="#prose">link</a> and <code>code</code>.</p>
+    <ul><li>List</li><li>List<ul><li>Nested list</li></ul></li></ul>
+    <ol><li>Ordered list</li><li>Second</li></ol>
+    <blockquote>Quote</blockquote>
     <hr>
   </article>
 </example>
 
-<h2 id="heading">제목</h2>
-<p>글자를 키울 수 없는 대신 마크다운처럼 <code>#</code>을 앞에 표시합니다. 개수가 하나면 <code>h1</code>, 여섯이면 <code>h6</code>입니다.</p>
+<h2 id="heading">Headings</h2>
+<p>The number of <code>#</code> marks shows the level, from <code>h1</code> to <code>h6</code>. All headings have the same font size.</p>
 
-<h2 id="code">코드 블록</h2>
-<p><code>pre</code>에는 패널과 같은 테두리가 자동으로 생깁니다. 언어를 표시하려면 안쪽 <code>code</code>의 클래스를 <code>language-js</code> 형식으로 지정하세요. 이 값은 제목에만 쓰이며 문법에 따라 색을 입히지는 않습니다.</p>
+<h2 id="code">Code blocks</h2>
+<p><code>pre</code> is drawn as a box. A class such as <code>language-js</code> on the inner <code>code</code> becomes the title. There is no syntax highlighting.</p>
 <code-block lang="html">
 <pre><code class="language-js">const a = 1</code></pre>
 </code-block>

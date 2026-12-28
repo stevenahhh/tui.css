@@ -1,5 +1,5 @@
-/* class="tui" 안의 HTML을 읽어 글자 격자로 그린다.
-   원본 HTML은 그대로 두고 화면은 Shadow DOM에 그리므로, 이벤트와 DOM 수정은 평소처럼 쓰면 된다. */
+/* Reads the HTML inside class="tui" and draws it on a character grid.
+   The original HTML stays and the screen lives in a Shadow DOM, so events and DOM changes work as usual. */
 import { anchor, locateElement } from './anchor.js'
 import { ICON, SAFE, glyphs, gw, width } from './cells.js'
 import { LIVE, box, thumb, topFromThumb } from './layout.js'
@@ -8,7 +8,7 @@ const el = (tag, className = '', props = {}) => Object.assign(document.createEle
 const size = (ctx, node, w, h) => { node.style.width = w * ctx.w + 'px'; node.style.height = h * ctx.h + 'px' }
 const move = (ctx, node, x, y) => { node.style.left = x * ctx.w + 'px'; node.style.top = y * ctx.h + 'px' }
 
-/* ---------- 줄 ---------- */
+/* ---------- Rows ---------- */
 const JOINED = '│├┤┼┬┴╭╮╰╯'
 function emit(ctx, parent, str) {
   let run = '', kind = 0
@@ -21,7 +21,7 @@ function emit(ctx, parent, str) {
     if (k !== kind) flush()
     kind = k
     if (SAFE.test(g)) { run += g; continue }
-    // 폰트에 없을 수 있는 글자는 칸 폭을 직접 고정한다
+    // Fix the width of characters that may be missing from the font
     flush()
     const cell = el('span', ICON.test(g) ? 'n icon' : 'n', { textContent: g })
     cell.style.width = gw(g) * ctx.w + 'px'
@@ -51,7 +51,7 @@ function emitRow(ctx, parent, row) {
   }
 }
 
-/* 원본 요소를 누를 수 있는 화면 요소로 만든다. 클릭은 원본으로 전달한다 */
+/* Makes a clickable element on the screen for an original element. Clicks go to the original */
 function actor(ctx, src, className) {
   const link = src.matches('a[href]')
   const out = el(link ? 'a' : 'button', className)
@@ -92,7 +92,7 @@ function field(ctx, src, w, h) {
   return out
 }
 
-/* ---------- 상자 ---------- */
+/* ---------- Boxes ---------- */
 function paint(ctx, view, x, y) {
   const out = PAINT[view.kind](ctx, view)
   if (view.kind !== 'column') size(ctx, out, view.w, view.h)
@@ -117,7 +117,7 @@ const PAINT = {
     }
     return out
   },
-  /* 세로선은 줄 간격을 절반으로 줄여 겹쳐 그려야 끊기지 않는다 */
+  /* Vertical lines overlap at half the row height; otherwise gaps show */
   column(ctx, view) {
     const out = el('div', 'col ' + view.c, { textContent: Array(Math.max(0, view.h * 2)).fill(view.ch).join('\n') })
     out.setAttribute('aria-hidden', 'true')
@@ -128,7 +128,7 @@ const PAINT = {
     out.append(el('img', 'photo', { src: node.src, alt: node.alt }))
     return out
   },
-  /* slot으로 연결하므로 화면을 다시 그려도 iframe이 다시 로드되지 않는다 */
+  /* Connected through a slot, so redrawing does not reload an iframe */
   live(ctx, { node }) {
     const out = el('div', 'slot')
     out.append(el('slot', '', { name: node.slot }))
@@ -138,7 +138,7 @@ const PAINT = {
   scroll,
 }
 
-/* 스크롤은 줄 단위로 움직인다 */
+/* Scrolls by whole rows */
 const tops = new WeakMap()
 function scroll(ctx, { node, h, total, kids }) {
   const pane = el('div', 'pane', { tabIndex: 0 }), sheet = el('div')
@@ -163,7 +163,7 @@ function scroll(ctx, { node, h, total, kids }) {
   return pane
 }
 
-/* 스크롤 막대는 오른쪽 테두리 칸에 글자로 그린다 */
+/* The scrollbar is text on the right border */
 function scrollBar(ctx, out, { x, y, view: { w, h, total, bar } }) {
   if (!bar || total <= h) return
   const pane = out.lastElementChild, track = el('div', 'track')
@@ -178,7 +178,7 @@ function scrollBar(ctx, out, { x, y, view: { w, h, total, bar } }) {
   ctx.after.push(follow)
 }
 
-/* ---------- 이미지와 원본 요소 ---------- */
+/* ---------- Images and live elements ---------- */
 const hosts = new Set()
 const photos = new Map()
 function image({ src }) {
@@ -211,7 +211,7 @@ function adopt(host, watcher) {
 }
 const liveRows = (node, ch) => Math.max(1, Math.ceil(node.offsetHeight / ch))
 
-/* ---------- 연결 ---------- */
+/* ---------- Mounting ---------- */
 const sheet = document.currentScript.src.replace(/\.js(\?.*)?$/, '.css')
 
 function mount(host) {
@@ -258,11 +258,11 @@ function mount(host) {
     host.dataset.tuiReady = ''
     changes.takeRecords()
     if (first) reveal()
-    // 처음 자리를 잡은 요소는 폭이 정해진 뒤에야 높이를 알 수 있다
+    // The height of a newly placed element is known only after its width is set
     if ([...heights].some(([n, h]) => liveRows(n, ch) !== h)) schedule()
   }
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(draw) } }
-  // 원본 요소는 화면에 없으므로 브라우저 대신 #id 위치로 이동한다
+  // The original elements are not on the screen, so scroll to the #id here instead of in the browser
   const reveal = () => {
     const target = anchor(document, location.hash)
     const found = main && target && host.contains(target) && locateElement(main.view, target)
@@ -293,17 +293,17 @@ function mount(host) {
     const followed = src.dispatchEvent(new MouseEvent('click', {
       bubbles: true, cancelable: true, view: window, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey,
     }))
-    // 같은 #id를 다시 누르면 hashchange가 발생하지 않는다
+    // Clicking the same #id again does not fire hashchange
     if (followed && src.hash && src.href === location.href) reveal()
   })
-  // checked와 value는 속성 변경으로 감지되지 않는다
+  // Changes to checked and value are not reported as attribute changes
   host.addEventListener('change', schedule)
   host.addEventListener('toggle', schedule, true)
-  // 한글을 조합하는 동안 다시 그리면 조합이 끊긴다
+  // Redrawing while an IME is composing would break the composition
   root.addEventListener('compositionstart', () => { composing = true })
   root.addEventListener('compositionend', () => { composing = false; schedule() })
 
-  // 누르는 도중에 다시 그리면 버튼이 교체되어 click이 발생하지 않는다
+  // Redrawing while a button is held would replace it, and click would not fire
   root.addEventListener('pointerdown', () => { pressed = true })
   for (const type of ['pointerup', 'pointercancel'])
     addEventListener(type, () => { if (pressed) setTimeout(() => { pressed = false; schedule() }) }, true)

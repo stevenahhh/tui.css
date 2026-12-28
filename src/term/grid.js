@@ -1,9 +1,9 @@
-/* 배치 결과를 칸 배열에 그리고, 바뀐 줄만 ANSI로 출력한다 */
+/* Draws the layout into an array of cells and prints only the changed rows as ANSI */
 import { ICON, SAFE, glyphs, gw } from '../cells.js'
 import { thumb } from '../layout.js'
 import { inlineStyled, sgr, styled } from './theme.js'
 
-/* 페이지 글자에 든 제어 문자가 터미널 명령으로 실행되지 않게 막는다 */
+/* Keeps control characters in the page from running as terminal commands */
 const CONTROL = /[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g
 export const plain = s => s.replace(CONTROL, '')
 
@@ -37,7 +37,7 @@ export class Grid {
     PAINT[view.kind](this, view, x, y, clip, style, hit)
   }
 
-  /* 마우스가 올라간 링크를 강조한다 */
+  /* Highlights the link under the pointer */
   highlight(node) {
     const style = { ...this.base, fg: this.theme.bg, bg: this.theme.accent }
     for (const c of this.cells) if (c.hit === node) c.style = style
@@ -47,7 +47,7 @@ export class Grid {
     return Array.from({ length: this.h }, (_, y) => this.cells.slice(y * this.w, (y + 1) * this.w).map(c => c.ch).join('').trimEnd())
   }
 
-  /* 이전 화면과 다른 줄과 stale에 든 줄만 출력한다. 폭을 믿을 수 없는 글자 뒤에서는 커서 위치를 다시 지정한다 */
+  /* Prints rows that differ from the previous screen or are in stale. Sets the cursor again after characters whose width is unreliable */
   diff(prev, stale = new Set()) {
     const rows = new Set()
     let out = ''

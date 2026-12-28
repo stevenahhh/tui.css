@@ -1,4 +1,4 @@
-/* 문장 안의 요소를 조각으로 바꾼다 */
+/* Turns inline elements into segments */
 import { width } from './cells.js'
 import { styleOf } from './style.js'
 
@@ -30,7 +30,7 @@ export function inline(ctx, node, st = {}) {
   if (node.classList.contains('badge')) return [{ ...next, t: ` ${label()} `, nb: true, c: join(next.c, 'badge') }]
   if (node.classList.contains('btn')) return [{ t: ` ${label()} `, nb: true, src: node, actor: join('btn', isActive(node) && 'active', next.c) }]
   if (node.matches('a[href],button')) Object.assign(next, { src: node, actor: 't-link' })
-  // 칸 폭을 바꾸지 않는 인라인 스타일은 그대로 적용한다
+  // Inline styles that do not change the cell width apply as they are
   for (const p of ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration-line']) {
     const v = node.style.getPropertyValue(p)
     if (v) next.css = `${next.css ?? ''}${p}:${v};`

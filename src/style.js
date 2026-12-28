@@ -1,4 +1,4 @@
-/* 클래스 해석. 숫자의 단위는 가로면 칸, 세로면 줄이다 */
+/* Class names. Numbers are cells horizontally and rows vertically */
 const TIERS = { sm: 60, md: 90, lg: 130 }
 const TONES = 'hi|dim|line|accent|link|code|ok|warn|err'
 const SIDES = { '': 'trbl', x: 'lr', y: 'tb', t: 't', r: 'r', b: 'b', l: 'l' }

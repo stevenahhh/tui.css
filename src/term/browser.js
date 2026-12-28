@@ -1,4 +1,4 @@
-/* 탐색 기록, 마우스와 키보드 조작, 화면 갱신 */
+/* History, mouse and keyboard input, screen updates */
 import { anchor, locate, locateElement } from '../anchor.js'
 import { box, topFromThumb } from '../layout.js'
 import { width } from '../cells.js'
@@ -10,7 +10,7 @@ import { open } from './tty.js'
 
 const WHEEL = 3
 
-/* 웹에서 한 칸은 8px이다. 이미지가 웹과 같은 칸 수를 차지하도록 폭을 맞추고 높이는 실제 칸 비율로 구한다 */
+/* A cell is 8px wide on the web. Keep that width so images take the same number of cells, and use the real cell ratio for height */
 const context = (cols, ratio, image) => ({ w: 8, h: 8 * ratio, cols, styles: new Map(), image, live: () => 1 })
 
 function arrange(page, cols, rows, ratio, image) {
@@ -19,9 +19,9 @@ function arrange(page, cols, rows, ratio, image) {
   return { kind: 'scroll', node: page.host, w: cols - 1, h: rows ?? main.h, total: main.h, bar: true, kids: [{ x: main.x, y: main.y, view: main.view }] }
 }
 
-/* 출력이 터미널이 아니면 페이지 전체를 텍스트로 출력한다 */
+/* Prints the whole page as text when the output is not a terminal */
 export async function print(url, cols) {
-  const page = await load(url), noImage = img => ({ state: '이미지', src: img.src })
+  const page = await load(url), noImage = img => ({ state: 'image:', src: img.src })
   const view = arrange(page, cols, undefined, 2.5, noImage)
   const grid = new Grid(cols, Math.max(1, view.total), THEMES.dark, new WeakMap())
   grid.paint(view, 0, 0)
@@ -63,14 +63,14 @@ export class Browser {
     process.exit(0)
   }
 
-  /* 새 주소를 열면 진행 중이던 요청은 취소한다 */
+  /* Opening a new address cancels the request in progress */
   async go(url, { replace = false } = {}) {
     this.loading?.abort()
     const job = this.loading = new AbortController()
     this.notice = ''
     this.refresh()
     let page
-    try { page = await load(url, job.signal) } catch (error) { page = message(url, '페이지를 열지 못했습니다.', error.message.split('. For more')[0]) }
+    try { page = await load(url, job.signal) } catch (error) { page = message(url, 'Could not open the page.', error.message.split('. For more')[0]) }
     if (job.signal.aborted) return
     this.loading = null
     if (!replace) this.history.splice(++this.index)
@@ -91,7 +91,7 @@ export class Browser {
     this.refresh(true)
   }
 
-  /* 주소의 #id 또는 목록에서 선택된 항목이 보이게 한다 */
+  /* Scrolls to the #id in the address, or to the selected item in a list */
   reveal(hash) {
     const target = anchor(this.page.doc, hash)
     const found = target
@@ -104,14 +104,14 @@ export class Browser {
   activate(node) {
     if (typeof node === 'function') return node()
     if (node.tagName === 'SUMMARY') { node.parentNode.open = !node.parentNode.open; return this.refresh(true) }
-    if (!node.matches('a[href]')) { this.notice = '이 버튼은 JavaScript가 필요해서 터미널에서는 작동하지 않습니다.'; return this.refresh() }
+    if (!node.matches('a[href]')) { this.notice = 'This button needs JavaScript and does not work in a terminal.'; return this.refresh() }
     const url = URL.parse(node.getAttribute('href'), this.page.base)
     if (!url) return
     if (node.hasAttribute('data-external') || url.protocol === 'mailto:') {
       if (url.protocol === 'file:' && !allowed(url, this.page.url)) return
       return openOutside(url)
     }
-    if (!allowed(url, this.page.url)) { this.notice = `열 수 없는 주소입니다: ${url.protocol}`; return this.refresh() }
+    if (!allowed(url, this.page.url)) { this.notice = `Cannot open this address: ${url.protocol}`; return this.refresh() }
     const here = this.page.url
     if (url.hash && url.href.split('#')[0] === here.href.split('#')[0]) return this.reveal(url.hash)
     this.go(url)
@@ -122,7 +122,7 @@ export class Browser {
     this.refresh()
   }
 
-  /* 다시 그리기 전에 들어온 입력도 더해지도록 마지막으로 정한 위치에서 움직인다 */
+  /* Starts from the last requested position so that input arriving before a redraw adds up */
   scrollBy(pane, rows) { this.scrollTo(pane, Math.min(pane.max, this.tops.get(pane.node) ?? 0) + rows) }
 
   paneAt(x, y) {
@@ -182,7 +182,7 @@ export class Browser {
     this.refresh()
   }
 
-  /* ---------- 화면 ---------- */
+  /* ---------- Screen ---------- */
   refresh(relayout = false) {
     if (relayout) this.arranged = null
     if (this.queued) return
@@ -191,7 +191,7 @@ export class Browser {
   }
 
   view() {
-    const image = img => this.graphics ? this.images.size(img.getAttribute('src'), this.page.base) : { state: '이미지' }
+    const image = img => this.graphics ? this.images.size(img.getAttribute('src'), this.page.base) : { state: 'image:' }
     return this.arranged ??= arrange(this.page, process.stdout.columns, process.stdout.rows - 1, this.ratio, image)
   }
 
@@ -213,7 +213,7 @@ export class Browser {
     const { theme, w } = grid, bar = { fg: theme.fg, bg: theme.sel }, clip = { x0: 0, y0: 0, x1: w, y1: 1 }
     grid.fill(0, 0, w, 1, bar, null, clip)
     const buttons = [
-      ['← 뒤로', this.index > 0 && this.buttons.back],
+      ['← Back', this.index > 0 && this.buttons.back],
       ['→', this.index < this.history.length - 1 && this.buttons.forward],
       ['↻', this.page && this.buttons.reload],
     ]
@@ -229,7 +229,7 @@ export class Browser {
       grid.write(end, 0, ` ${label} `, bar, act, clip)
     }
     const link = this.hover?.getAttribute?.('href')
-    const text = this.loading ? '불러오는 중...' : this.notice || (link ? URL.parse(link, this.page.base)?.href ?? '' : this.page?.url.href ?? '')
+    const text = this.loading ? 'Loading...' : this.notice || (link ? URL.parse(link, this.page.base)?.href ?? '' : this.page?.url.href ?? '')
     const color = this.notice && !this.loading ? theme.warn : link ? theme.link : theme.dim
     grid.write(x + 1, 0, text, { ...bar, fg: color }, null, { ...clip, x1: end - 1 })
   }

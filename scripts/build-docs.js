@@ -1,9 +1,9 @@
-/* docs/의 조각을 완성된 페이지로 만들어 _site/에 저장한다. GitHub Pages가 이 폴더를 공개한다.
+/* Turns the fragments in docs/ into full pages in _site/, which GitHub Pages publishes.
 
-   조각에서 쓰는 태그
-   <example>HTML</example>    미리보기와 코드를 함께 보여 준다
-   <code-block lang="js">     코드만 보여 준다
-   <classes head="클래스|뜻">  한 줄이 표의 한 행이고 칸은 |로 나눈다. 첫 칸은 코드로 표시한다 */
+   Tags for fragments
+   <example>HTML</example>     shows a preview and its code
+   <code-block lang="js">      shows code only
+   <classes head="Class|Use">  one table row per line, cells separated by |, first cell shown as code */
 import { cp, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { REPO, SECTIONS } from '../docs/nav.js'
@@ -27,7 +27,7 @@ function table(head, body) {
 const expand = html => html
   .replaceAll('{{version}}', version)
   .replaceAll('{{repo}}', REPO)
-  .replace(/<example>([\s\S]*?)<\/example>/g, (_, body) => `<div class="panel px-1 py-1" data-title="미리보기">${body}</div>${code('html', body)}`)
+  .replace(/<example>([\s\S]*?)<\/example>/g, (_, body) => `<div class="panel px-1 py-1" data-title="Preview">${body}</div>${code('html', body)}`)
   .replace(/<code-block lang="(\w+)">([\s\S]*?)<\/code-block>/g, (_, lang, body) => code(lang, body))
   .replace(/<classes head="([^"]+)">([\s\S]*?)<\/classes>/g, (_, head, body) => table(head, body))
 
@@ -46,7 +46,7 @@ function step(index) {
 }
 
 const layout = ({ slug, title, description, body }) => `<!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,10 +62,10 @@ const layout = ({ slug, title, description, body }) => `<!DOCTYPE html>
 <body class="tui tui-screen">
 <header class="panel row gap-1 px-1">
 <a class="btn" href="index.html">tui.css</a>
-<a class="btn md:hidden" href="menu.html">메뉴</a>
-<a class="btn" href="examples/blog/index.html">예제</a>
+<a class="btn md:hidden" href="menu.html">Menu</a>
+<a class="btn" href="examples/blog/index.html">Example</a>
 <a class="btn" href="${REPO}">GitHub</a>
-<button class="btn ml-auto" id="theme">테마</button>
+<button class="btn ml-auto" id="theme">Theme</button>
 </header>
 <div class="row grow">
 <nav class="panel scroll hidden md:block md:w-28" data-title="v${version}">${menu(slug)}</nav>
@@ -91,6 +91,6 @@ await Promise.all(pages.map(async ([slug, title, description], i) => {
   const body = `<h1>${title}</h1>\n<p>${description}</p>\n${contents(html)}\n${html}\n${step(i)}`
   await Bun.write(`${site}/${slug}.html`, layout({ slug, title, description, body }))
 }))
-await Bun.write(`${site}/menu.html`, layout({ slug: 'menu', title: '메뉴', description: '문서 목록', body: menu() }))
+await Bun.write(`${site}/menu.html`, layout({ slug: 'menu', title: 'Menu', description: 'All pages', body: menu() }))
 await Bun.write(`${site}/.nojekyll`, '')
-console.log(`_site: 문서 ${pages.length}쪽`)
+console.log(`_site: ${pages.length} pages`)

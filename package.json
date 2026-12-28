@@ -1,7 +1,7 @@
 {
   "name": "tui.css",
-  "version": "0.1.0",
-  "description": "HTML 클래스로 만드는 텍스트 전용 TUI. 웹과 터미널에서 같은 화면을 그린다.",
+  "version": "0.1.1",
+  "description": "Text-only TUI styling with HTML classes, for the web and the terminal.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://stevenahhh.github.io/tui.css/",

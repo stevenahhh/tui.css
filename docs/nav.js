@@ -1,38 +1,38 @@
 export const REPO = 'https://github.com/stevenahhh/tui.css'
 
-/* [파일 이름, 제목, 설명] */
+/* [file name, title, description] */
 export const SECTIONS = [
-  { title: '시작하기', pages: [
-    ['index', 'tui.css', '클래스 이름으로 글자 화면을 만드는 스타일 시스템입니다. 한 번 작성한 페이지를 웹과 터미널 양쪽에서 엽니다.'],
-    ['install', '설치', 'HTML에 두 줄을 추가하면 준비가 끝납니다. 파일을 직접 호스팅하는 방법도 함께 설명합니다.'],
-    ['terminal', '터미널에서 열기', '웹페이지를 터미널 안에서 읽는 tui 명령을 소개합니다. 링크는 마우스로 누릅니다.'],
+  { title: 'Getting started', pages: [
+    ['index', 'tui.css', 'Add classes to HTML and get a screen drawn with text. The same page opens in a web browser and in a terminal.'],
+    ['install', 'Install', 'Add two lines from a CDN, or host the files yourself.'],
+    ['terminal', 'Open in a terminal', 'Read and click through web pages in your terminal with the tui command.'],
   ] },
-  { title: '기본 개념', pages: [
-    ['grid', '칸과 줄', '모든 크기의 기준이 되는 격자를 설명합니다. 한글은 영문 두 글자만큼 자리를 차지합니다.'],
-    ['page', '페이지 구조', '아래로 이어지는 문서를 만들지, 창에 꽉 차는 앱을 만들지에 따라 시작하는 방법이 다릅니다.'],
-    ['responsive', '반응형', '창이나 터미널이 넓어졌을 때 배치를 바꾸는 방법입니다.'],
-    ['theme', '색과 테마', '미리 정한 색을 고르고 밝은 테마로 전환하고 원하는 색으로 교체하는 방법을 다룹니다.'],
+  { title: 'Concepts', pages: [
+    ['grid', 'Cells and rows', 'Width is measured in cells and height in rows.'],
+    ['page', 'Page structure', 'Build a document that scrolls, or an app that fills the window.'],
+    ['responsive', 'Responsive design', 'Apply different classes depending on how many cells fit on the screen.'],
+    ['theme', 'Colors and themes', 'Use named colors, switch between light and dark, or set your own.'],
   ] },
-  { title: '유틸리티', pages: [
-    ['spacing', '여백', '요소의 안팎을 얼마나 띄울지 정하는 클래스입니다.'],
-    ['sizing', '크기', '요소가 차지할 폭과 줄 수를 지정합니다.'],
-    ['layout', '배치', '요소를 옆으로 놓거나 위아래로 쌓고 빈 공간을 나누는 방법입니다.'],
-    ['text', '글자', '강조할 부분의 모양을 바꾸고 문단을 정렬합니다. 아이콘도 글자로 넣습니다.'],
+  { title: 'Utilities', pages: [
+    ['spacing', 'Spacing', 'Set padding and margins in cells and rows.'],
+    ['sizing', 'Sizing', 'Set width and height in cells, rows or fractions.'],
+    ['layout', 'Layout', 'Place elements side by side and share the remaining space.'],
+    ['text', 'Text', 'Change color, weight and alignment, and add icons.'],
   ] },
-  { title: '컴포넌트', pages: [
-    ['panel', '패널', '테두리와 제목으로 내용을 묶는 가장 기본적인 컴포넌트입니다.'],
-    ['item', '목록 항목', '메뉴와 목록에 쓰는 한 줄짜리 링크입니다. 어디를 눌러도 반응합니다.'],
-    ['button', '버튼과 배지', '누르는 버튼, 상태를 알리는 배지, 단축키를 나타내는 키 표시를 모았습니다.'],
-    ['form', '입력', '사용자의 입력을 받는 폼을 만들고 값을 읽어 옵니다.'],
-    ['table', '표', '일반 HTML 표가 문자로 그린 표로 바뀝니다.'],
-    ['content', '본문', '글을 구성하는 제목과 목록, 인용문, 코드 블록의 모양을 정리했습니다.'],
-    ['scroll', '스크롤', '내용이 길어도 화면을 차지하는 높이를 일정하게 유지합니다.'],
-    ['progress', '진행 막대와 접기', '작업이 얼마나 끝났는지 보여 주고 긴 설명은 접어 둡니다.'],
-    ['media', '이미지와 삽입 요소', '글자로 바꾸면 의미를 잃는 이미지, 동영상, iframe을 다루는 방법입니다.'],
+  { title: 'Components', pages: [
+    ['panel', 'Panel', 'A bordered box with an optional title.'],
+    ['item', 'List item', 'A menu entry that is clickable across the whole row.'],
+    ['button', 'Buttons and badges', 'Buttons, badges and keyboard keys.'],
+    ['form', 'Forms', 'Text fields, selects, checkboxes and radio buttons.'],
+    ['table', 'Table', 'HTML tables drawn with characters.'],
+    ['content', 'Content', 'Headings, lists, quotes and code blocks.'],
+    ['scroll', 'Scroll', 'Scroll long content row by row in a fixed height.'],
+    ['progress', 'Progress and details', 'Progress bars and collapsible sections.'],
+    ['media', 'Images and embeds', 'Images, videos and iframes are shown as they are.'],
   ] },
-  { title: '고급', pages: [
-    ['javascript', 'JavaScript', '글자 화면이 원본 HTML과 어떻게 연결되는지, 스크립트를 쓸 때 무엇을 주의해야 하는지 설명합니다.'],
-    ['static', '터미널용 페이지', '스크립트로 내용을 채우는 사이트를 터미널 사용자에게도 보여 주는 방법입니다.'],
-    ['support', '지원 환경과 제한', '시험을 마친 브라우저와 터미널, 현재의 한계, 자주 겪는 문제를 정리했습니다.'],
+  { title: 'Advanced', pages: [
+    ['javascript', 'JavaScript', 'Events, DOM changes and the TUI object.'],
+    ['static', 'Pages for terminals', 'Make a page built with JavaScript readable in a terminal.'],
+    ['support', 'Support and limits', 'Tested environments, known limits and troubleshooting.'],
   ] },
 ]

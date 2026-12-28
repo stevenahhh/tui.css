@@ -1,33 +1,31 @@
-<h2 id="style">굵기와 모양</h2>
-<p>글자 크기로 강약을 줄 수 없으니 굵기와 색으로 구분합니다.</p>
-<classes head="클래스|동작">
-bold|굵게
-italic|기울임
-text-색|글자 색, 이름은 <a href="theme.html#tokens">색과 테마</a>에 있음
-bg-sel bg-accent|배경색
+<h2 id="style">Style</h2>
+<classes head="Class|Effect">
+bold|Bold
+italic|Italic
+text-NAME|Text color; see <a href="theme.html#tokens">Color names</a>
+bg-sel bg-accent|Background color
 </classes>
 <example>
-  <p><span class="bold">굵게</span> <span class="italic">기울임</span> <span class="text-err bold">빨간 굵은 글자</span></p>
-  <p class="bg-accent px-1">배경색</p>
+  <p><span class="bold">Bold</span> <span class="italic">Italic</span> <span class="text-err bold">Red and bold</span></p>
+  <p class="bg-accent px-1">Background</p>
 </example>
 
-<h2 id="elements">HTML 요소</h2>
-<p>강조, 삭제, 코드처럼 의미가 정해진 요소에는 기본 모양이 있습니다. 클래스를 추가하기 전에 알맞은 요소가 있는지 먼저 살펴보세요.</p>
+<h2 id="elements">HTML elements</h2>
+<p>These elements have a style of their own, without any class.</p>
 <example>
   <p><strong>strong</strong> <em>em</em> <del>del</del> <code>code</code> <mark>mark</mark> <kbd>Esc</kbd> x<sup>2</sup> H<sub>2</sub>O</p>
 </example>
 
-<h2 id="align">정렬</h2>
-<p>문단이 차지하는 폭 안에서 글자의 위치를 옮깁니다.</p>
+<h2 id="align">Alignment</h2>
 <example>
-  <p class="text-left">왼쪽</p>
-  <p class="text-center">가운데</p>
-  <p class="text-right">오른쪽</p>
+  <p class="text-left">Left</p>
+  <p class="text-center">Center</p>
+  <p class="text-right">Right</p>
 </example>
 
-<h2 id="icons">아이콘</h2>
-<p>이미지 파일 없이 Nerd Font에 포함된 문자로 아이콘을 넣습니다. 필요한 모양은 <a href="https://www.nerdfonts.com/cheat-sheet">아이콘 목록</a>에서 검색해 코드를 복사하면 됩니다. 폭은 한글과 같은 2칸입니다.</p>
+<h2 id="icons">Icons</h2>
+<p>Type Nerd Font icons as characters. Find their codes in the <a href="https://www.nerdfonts.com/cheat-sheet">icon list</a>. An icon takes 2 cells.</p>
 <example>
-  <p>&#xf015; 홈 &#xf07b; 폴더 &#xf013; 설정 &#xf09b; GitHub</p>
+  <p>&#xf015; Home &#xf07b; Folder &#xf013; Settings &#xf09b; GitHub</p>
 </example>
-<p>웹에서는 폰트가 함께 제공되지만 터미널은 사용자가 설정한 폰트를 따릅니다. Nerd Font가 아닌 폰트를 쓰는 터미널에서는 아이콘 대신 빈 상자가 보일 수 있습니다.</p>
+<p>In a terminal, icons appear only if the terminal uses a Nerd Font.</p>
