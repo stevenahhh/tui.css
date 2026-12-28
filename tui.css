@@ -1,0 +1,75 @@
+/* tui.css: 색, 폰트, 상태만 정한다. 배치와 테두리는 tui.js가 글자로 그린다. */
+
+@font-face { font-family: "TUI"; src: url("fonts/tui-regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "TUI"; src: url("fonts/tui-bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+
+:root {
+  color-scheme: dark;
+  --tui-bg: #0f0f0f; --tui-fg: #d1d1d1; --tui-hi: #ffffff; --tui-dim: #8f8f8f; --tui-line: #5c5c5c; --tui-sel: #2a2a2a;
+  --tui-accent: #e6b566; --tui-link: #7fb4ca; --tui-code: #9cc070; --tui-ok: #9cc070; --tui-warn: #e6b566; --tui-err: #ec7f77;
+  --tui-font: 16px; /* 짝수로 정하면 한 칸의 폭이 정수 픽셀이 된다 */
+  --tui-row: 20px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --tui-bg: #fafafa; --tui-fg: #2b2f33; --tui-hi: #000000; --tui-dim: #666666; --tui-line: #949494; --tui-sel: #e4e4e4;
+  --tui-accent: #875400; --tui-link: #1b5f8c; --tui-code: #3d6a1c; --tui-ok: #3d6a1c; --tui-warn: #875400; --tui-err: #b3261e;
+}
+@media (max-width: 719px) { :root { --tui-row: 22px; } }
+
+/* 원본 HTML이 있는 자리 */
+.tui {
+  display: block; box-sizing: border-box; margin: 0; padding: 0;
+  background: var(--tui-bg); color: var(--tui-fg);
+  font: 400 var(--tui-font)/var(--tui-row) "TUI", monospace;
+  font-variant-ligatures: none; font-kerning: none; -webkit-text-size-adjust: 100%;
+}
+.tui-screen { position: fixed; inset: 0; overflow: hidden; }
+@media (scripting: enabled) { .tui:not([data-tui-ready]) { visibility: hidden; } }
+
+/* 여기부터는 tui.js가 그린 화면에 적용된다 */
+.tui-root { position: relative; overflow: hidden; }
+.tui-root *, .tui-root { box-sizing: border-box; }
+.tui-root ::selection { background: var(--tui-accent); color: var(--tui-bg); }
+.box, .text, .col, .pane, .slot, .field { position: absolute; }
+.row { height: var(--tui-row); white-space: pre; }
+.col { white-space: pre; user-select: none; line-height: calc(var(--tui-row) / 2); color: var(--tui-line); pointer-events: none; }
+.v { display: inline-block; transform: scaleY(1.25); }
+.n { display: inline-block; height: var(--tui-row); vertical-align: top; text-align: center; overflow: hidden; }
+.icon { text-align: left; }
+.pane { overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.pane::-webkit-scrollbar { display: none; }
+.thumb { color: var(--tui-fg); background: var(--tui-bg); }
+.track { position: absolute; cursor: pointer; touch-action: none; }
+
+:where(.tui-root) :where(a, button, .badge) {
+  display: inline-block; height: var(--tui-row);
+  font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0;
+  text-align: left; text-decoration: none; white-space: pre; vertical-align: top;
+}
+:where(.tui-root) :where(a, button) { cursor: pointer; }
+.tui-root :is(a, button, .pane, .field):focus-visible { outline: 2px solid var(--tui-accent); outline-offset: -2px; }
+
+.t-hi { color: var(--tui-hi); } .t-dim { color: var(--tui-dim); } .t-line { color: var(--tui-line); }
+.t-accent { color: var(--tui-accent); } .t-code { color: var(--tui-code); }
+.t-ok { color: var(--tui-ok); } .t-warn { color: var(--tui-warn); } .t-err { color: var(--tui-err); }
+.t-bold { font-weight: 700; } .t-italic { font-style: italic; } .t-del { text-decoration: line-through; }
+.t-sup, .t-sub { position: relative; } .t-sup { top: -.3em; } .t-sub { top: .3em; }
+.t-link { color: var(--tui-link); text-decoration: underline; text-underline-offset: 3px; }
+.b-sel { background: var(--tui-sel); }
+.b-accent { background: var(--tui-accent); color: var(--tui-bg); }
+
+.btn, .badge { background: var(--tui-sel); }
+.tui-root .active { background: var(--tui-sel); color: var(--tui-hi); }
+.tui-root .btn.active { background: var(--tui-fg); color: var(--tui-bg); }
+.tui-root button:disabled { color: var(--tui-dim); cursor: not-allowed; }
+@media (hover: hover) {
+  .tui-root :is(.item, .btn, .t-link, .toggle):not(:disabled):hover,
+  .tui-root .item:hover * { background: var(--tui-accent); color: var(--tui-bg); }
+}
+.tui-root :is(.item, .btn, .toggle):not(:disabled):active { background: var(--tui-fg); color: var(--tui-bg); }
+
+.field { font: inherit; color: var(--tui-hi); background: var(--tui-sel); border: 0; border-radius: 0; padding: 0; margin: 0; outline: 0; resize: none; appearance: none; }
+.field::placeholder { color: var(--tui-dim); opacity: 1; }
+.cell { display: inline-block; position: relative; height: var(--tui-row); vertical-align: top; }
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; }

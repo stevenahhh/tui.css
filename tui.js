@@ -1,0 +1,678 @@
+/* tui.js: class="tui" 안의 HTML을 읽어 글자 격자로 그린다.
+   원본 HTML은 그대로 두고 화면은 Shadow DOM에 그리므로, 이벤트와 DOM 수정은 평소처럼 쓰면 된다. */
+(() => {
+const el = (tag, className = '', props = {}) => Object.assign(document.createElement(tag), { className }, props)
+
+/* ---------- 칸 수 계산 ----------
+   조각(segment): { t: 글자, c: 클래스, css, src: 누르면 반응할 원본 요소, nb: 나누지 않음, field: 입력 요소 } */
+const WIDE = /\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\u303e\u3041-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/u
+const segmenter = new Intl.Segmenter()
+const glyphs = s => /^[\x20-\x7e]*$/.test(s) ? [...s] : [...segmenter.segment(s)].map(g => g.segment)
+/* Nerd Font 아이콘은 그림이 2칸 크기다. 파워라인 기호(U+E0A0-E0D7)는 1칸을 쓴다 */
+const ICON = /[\ue000-\ue09f\ue0d8-\uf8ff\u{f0000}-\u{f2fff}]/u
+const gw = g => WIDE.test(g) || ICON.test(g) || g.includes('\ufe0f') ? 2 : 1
+const width = s => glyphs(s).reduce((n, g) => n + gw(g), 0)
+const rowWidth = row => row.reduce((n, s) => n + width(s.t), 0)
+const natural = segs => Math.max(0, ...wrap(segs, Infinity).map(rowWidth))
+
+/* 단어 단위로 줄을 나누고, 한 줄보다 긴 단어는 글자 단위로 나눈다 */
+function wrap(segs, max) {
+  const rows = [[]]
+  let used = 0, word = [], wordW = 0, space = null
+  const push = (g, s) => {
+    const row = rows.at(-1), last = row.at(-1)
+    if (last?.key === s) last.t += g
+    else row.push({ ...s, t: g, key: s })
+    used += gw(g)
+  }
+  const newline = () => { rows.push([]); used = 0 }
+  const flush = () => {
+    if (!word.length) return
+    if (used && used + (space ? 1 : 0) + wordW > max) newline()
+    else if (space && used) push(' ', space)
+    for (const [g, s] of word) {
+      if (used && used + gw(g) > max) newline()
+      push(g, s)
+    }
+    word = []; wordW = 0; space = null
+  }
+  for (const s of segs) {
+    if (s.br) { flush(); newline(); space = null; continue }
+    if (s.nb) flush()
+    for (const g of glyphs(s.nb && width(s.t) > max ? cut(s.t, max) : s.t)) {
+      if (!s.nb && /\s/.test(g) && g !== '\u00a0') { flush(); space ??= s }
+      else { word.push([g, s]); wordW += gw(g) }
+    }
+    if (s.nb) flush()
+  }
+  flush()
+  return rows
+}
+
+/* 공백을 보존하면서 칸 수로만 나눈다 */
+function hardWrap(line, max) {
+  const out = ['']
+  let n = 0
+  for (const g of glyphs(line)) {
+    if (n && n + gw(g) > max) { out.push(''); n = 0 }
+    out[out.length - 1] += g; n += gw(g)
+  }
+  return out
+}
+
+function cut(s, max) {
+  if (width(s) <= max) return s
+  let out = '', n = 0
+  for (const g of glyphs(s)) {
+    if (n + gw(g) > max - 1) break
+    out += g; n += gw(g)
+  }
+  return out + '…'
+}
+function cutRow(row, max) {
+  if (rowWidth(row) <= max) return row
+  const out = []
+  let left = max
+  for (const s of row) {
+    const w = width(s.t)
+    if (w < left) { out.push(s); left -= w } else { out.push({ ...s, t: cut(s.t + ' ', left) }); break }
+  }
+  return out
+}
+const pad = (row, w, align) => {
+  const free = Math.max(0, w - rowWidth(row)), left = align === 'right' ? free : align === 'center' ? free >> 1 : 0
+  return [{ t: ' '.repeat(left) }, ...row, { t: ' '.repeat(free - left) }].filter(s => s.t)
+}
+
+/* ---------- 클래스 해석: 숫자의 단위는 가로면 칸, 세로면 줄이다 ---------- */
+const TIERS = { sm: 60, md: 90, lg: 130 }
+const TONES = 'hi|dim|line|accent|link|code|ok|warn|err'
+const SIDES = { '': 'trbl', x: 'lr', y: 'tb', t: 't', r: 'r', b: 'b', l: 'l' }
+function apply(s, name) {
+  let m
+  if (m = name.match(/^([pm])([xytrbl]?)-(\d+|auto)$/)) for (const side of SIDES[m[2]]) s[m[1] + side] = m[3] === 'auto' ? 'auto' : +m[3]
+  else if (m = name.match(/^w-(?:(\d+)\/(\d+)|full)$/)) { s.ratio = m[1] ? m[1] / m[2] : 1; s.w = undefined }
+  else if (m = name.match(/^(w|h|gap|max-w|measure)-(\d+)$/)) { s[m[1]] = +m[2]; if (m[1] === 'w') s.ratio = undefined }
+  else if (m = name.match(/^grow(-0)?$/)) s.grow = !m[1]
+  else if (m = name.match(new RegExp(`^text-(${TONES})$`))) s.c.push('t-' + m[1])
+  else if (m = name.match(/^text-(left|center|right)$/)) s.align = m[1]
+  else if (m = name.match(new RegExp(`^border-(${TONES})$`))) s.border = 't-' + m[1]
+  else if (m = name.match(/^bg-(sel|accent)$/)) s.bg = 'b-' + m[1]
+  else if (/^(bold|italic)$/.test(name)) s.c.push('t-' + name)
+  else if (name === 'hidden') s.hidden = true
+  else if (name === 'block' || name === 'row') { s.hidden = false; s.row = name === 'row' }
+  else if (/^(panel|scroll|prose|item|truncate|wide)$/.test(name)) s[name] = true
+}
+function styleOf(ctx, node) {
+  let s = ctx.styles.get(node)
+  if (s) return s
+  s = { pt: 0, pr: 0, pb: 0, pl: 0, mt: 0, mr: 0, mb: 0, ml: 0, c: [], hidden: node.hidden }
+  if (node.tagName === 'PRE') Object.assign(s, { panel: true, pl: 1, pr: 1 })
+  if (node.tagName === 'BLOCKQUOTE') s.pl = 2
+  const names = [...node.classList]
+  for (const n of names) if (!n.includes(':')) apply(s, n)
+  for (const [tier, min] of Object.entries(TIERS)) if (ctx.cols >= min)
+    for (const n of names) if (n.startsWith(tier + ':')) apply(s, n.slice(tier.length + 1))
+  ctx.styles.set(node, s)
+  return s
+}
+
+/* ---------- 줄을 DOM으로 출력 ---------- */
+const SAFE = /[\x20-\x7e\u3131-\u318e\uac00-\ud7a3\u2500-\u259f\ue0a0-\ue0d7]/
+const JOINED = '│├┤┼┬┴╭╮╰╯'
+function emit(ctx, parent, str) {
+  let run = '', kind = 0
+  const flush = () => {
+    if (run) parent.append(kind ? el('span', 'v', { textContent: run }) : run)
+    run = ''
+  }
+  for (const g of glyphs(str)) {
+    const k = JOINED.includes(g) ? 1 : 0
+    if (k !== kind) flush()
+    kind = k
+    if (SAFE.test(g)) { run += g; continue }
+    // 폰트에 없을 수 있는 글자는 칸 폭을 직접 고정한다
+    flush()
+    const box = el('span', ICON.test(g) ? 'n icon' : 'n', { textContent: g })
+    box.style.width = gw(g) * ctx.w + 'px'
+    parent.append(box)
+  }
+  flush()
+}
+
+/* 원본 요소를 누를 수 있는 화면 요소로 만든다. 클릭은 원본으로 전달한다 */
+function actor(ctx, src, className) {
+  const link = src.matches('a[href]')
+  const out = el(link ? 'a' : 'button', className)
+  if (link) { out.href = src.href; out.target = src.target; out.rel = src.rel }
+  else {
+    out.type = 'button'
+    out.disabled = !!src.disabled
+    if (src.matches('input')) { out.setAttribute('role', src.type); out.setAttribute('aria-checked', src.checked) }
+    if (src.matches('summary')) out.setAttribute('aria-expanded', src.parentNode.open)
+  }
+  for (const a of ['aria-label', 'aria-current', 'aria-pressed', 'aria-expanded', 'title'])
+    if (src.hasAttribute(a)) out.setAttribute(a, src.getAttribute(a))
+  ctx.sources.set(out, src)
+  return out
+}
+
+function field(ctx, src, w, h) {
+  const out = el(src.tagName.toLowerCase(), 'field')
+  if (src.matches('select')) out.append(...[...src.options].map(o => o.cloneNode(true)))
+  else {
+    if (src.matches('input')) out.type = src.type
+    out.placeholder = src.placeholder
+    out.readOnly = src.readOnly
+  }
+  out.value = src.value
+  out.disabled = src.disabled
+  const label = src.getAttribute('aria-label') ?? src.labels?.[0]?.textContent.trim()
+  if (label) out.setAttribute('aria-label', label)
+  size(ctx, out, w, h)
+  ctx.sources.set(out, src)
+  for (const type of ['input', 'change']) out.addEventListener(type, () => {
+    src.value = out.value
+    src.dispatchEvent(new Event(type, { bubbles: true }))
+  })
+  out.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && src.matches('input') && src.form) { e.preventDefault(); src.form.requestSubmit() }
+  })
+  return out
+}
+
+function emitRow(ctx, parent, row) {
+  let group = null
+  for (const s of row) {
+    if (s.src) {
+      if (group?.src !== s.src) { group = { src: s.src, out: actor(ctx, s.src, s.actor ?? '') }; parent.append(group.out) }
+    } else group = null
+    const at = group?.out ?? parent
+    if (s.field) {
+      const cell = el('span', 'cell')
+      cell.style.width = width(s.t) * ctx.w + 'px'
+      cell.append(field(ctx, s.field, width(s.t), 1))
+      at.append(cell)
+    } else if (s.c || s.css) {
+      const span = el('span', s.c ?? '')
+      if (s.css) span.style.cssText = s.css
+      emit(ctx, span, s.t)
+      at.append(span)
+    } else emit(ctx, at, s.t)
+  }
+}
+
+const size = (ctx, node, w, h) => { node.style.width = w * ctx.w + 'px'; node.style.height = h * ctx.h + 'px' }
+const move = (ctx, node, x, y) => { node.style.left = x * ctx.w + 'px'; node.style.top = y * ctx.h + 'px' }
+
+/* 상자: { el, x, y, w, h }. x와 y는 부모가 준 자리 안에서의 위치, h는 바깥 여백까지 합친 줄 수다 */
+function textBox(ctx, rows, w, align) {
+  const node = el('div', 'text')
+  for (const r of rows) {
+    const div = el('div', 'row')
+    emitRow(ctx, div, align ? pad(r, w, align) : r)
+    node.append(div)
+  }
+  size(ctx, node, w, rows.length)
+  return { el: node, x: 0, y: 0, w, h: rows.length }
+}
+/* 세로선은 줄 간격을 절반으로 줄여 겹쳐 그려야 끊기지 않는다 */
+function column(ctx, ch, x, y, h, className = '') {
+  const node = el('div', 'col ' + className, { textContent: Array(h * 2).fill(ch).join('\n') })
+  node.setAttribute('aria-hidden', 'true')
+  move(ctx, node, x, y)
+  return node
+}
+
+/* ---------- 문장 안의 요소 ---------- */
+const INLINE = { CODE: 't-code', STRONG: 't-bold t-hi', B: 't-bold t-hi', EM: 't-italic', I: 't-italic', DEL: 't-del', S: 't-del', SUP: 't-sup', SUB: 't-sub', MARK: 'b-accent' }
+const SKIP = 'script,style,template,link,meta,title,noscript,datalist'
+const isActive = n => n.classList.contains('active') || n.matches('[aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true]')
+const join = (...c) => c.flat().filter(Boolean).join(' ')
+
+function inline(ctx, node, st = {}) {
+  if (node.nodeType === Node.TEXT_NODE) return [{ ...st, t: node.data }]
+  if (node.nodeType !== Node.ELEMENT_NODE || node.matches(SKIP)) return []
+  const s = styleOf(ctx, node)
+  if (s.hidden) return []
+  const next = { ...st, c: join(st.c, INLINE[node.tagName], s.c) }
+  const label = () => node.textContent.trim().replace(/\s+/g, ' ')
+  switch (node.tagName) {
+    case 'BR': return [{ t: '', br: true }]
+    case 'KBD': return [{ ...next, t: `[${label()}]`, nb: true }]
+    case 'SELECT': return [{ t: ' '.repeat(s.w ?? Math.max(4, ...[...node.options].map(o => width(o.text)))), nb: true, field: node }, { t: '▾', c: 't-dim' }]
+    case 'INPUT':
+      if (node.type === 'checkbox') return [{ ...next, t: node.checked ? '[x]' : '[ ]', nb: true, src: node, actor: 'toggle' }]
+      if (node.type === 'radio') return [{ ...next, t: node.checked ? '(•)' : '( )', nb: true, src: node, actor: 'toggle' }]
+      if (node.type === 'hidden') return []
+      return [{ t: ' '.repeat(s.w ?? node.size), nb: true, field: node }]
+    case 'PROGRESS': return [{ ...next, t: gauge(node, s.w ?? 20), nb: true }]
+  }
+  if (node.classList.contains('badge')) return [{ ...next, t: ` ${label()} `, nb: true, c: join(next.c, 'badge') }]
+  if (node.classList.contains('btn')) return [{ t: ` ${label()} `, nb: true, src: node, actor: join('btn', isActive(node) && 'active', next.c) }]
+  if (node.matches('a[href],button')) Object.assign(next, { src: node, actor: 't-link' })
+  // 칸 폭을 바꾸지 않는 인라인 스타일은 그대로 적용한다
+  for (const p of ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration-line']) {
+    const v = node.style.getPropertyValue(p)
+    if (v) next.css = `${next.css ?? ''}${p}:${v};`
+  }
+  return [...node.childNodes].flatMap(n => inline(ctx, n, next))
+}
+
+function gauge(node, w) {
+  const rate = node.max ? Math.min(1, node.value / node.max) : 0
+  const bar = Math.max(1, w - 5), on = Math.round(bar * rate)
+  return '█'.repeat(on) + '░'.repeat(bar - on) + `${Math.round(rate * 100)}%`.padStart(5)
+}
+
+/* ---------- 상자 배치 ---------- */
+const BLOCK = 'address,article,aside,blockquote,details,dd,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hr,img,li,main,nav,ol,p,pre,section,table,textarea,ul,tui-live'
+const LIVE = 'iframe,video,audio,canvas,svg,object,embed,.live'
+const isBlock = (ctx, n) => {
+  if (n.nodeType !== Node.ELEMENT_NODE) return false
+  const s = styleOf(ctx, n)
+  return n.matches(BLOCK) || s.row || s.panel || s.item || !!n.querySelector('img,tui-live')
+}
+
+/* 자식을 문장 묶음과 블록으로 나눈다 */
+function units(ctx, node, st, except) {
+  const out = []
+  let run = []
+  const flush = () => { if (run.some(s => s.t.trim() || s.nb)) out.push({ segs: run }); run = [] }
+  for (const n of node.childNodes) {
+    if (n === except) continue
+    if (isBlock(ctx, n)) { flush(); if (!n.matches(SKIP) && !styleOf(ctx, n).hidden) out.push({ node: n }) }
+    else run.push(...inline(ctx, n, st))
+  }
+  flush()
+  return out
+}
+
+function naturalWidth(ctx, node) {
+  if (!isBlock(ctx, node)) return natural(inline(ctx, node))
+  const s = styleOf(ctx, node)
+  if (s.w != null) return s.w
+  if (node.matches('img,tui-live,hr,textarea')) return Infinity
+  const widths = units(ctx, node, {}).map(u => u.segs ? natural(u.segs) : naturalWidth(ctx, u.node))
+  const inner = s.row ? widths.reduce((a, b) => a + b, 0) + (s.gap ?? 0) * Math.max(0, widths.length - 1) : Math.max(0, ...widths)
+  return inner + s.pl + s.pr + (s.panel ? 2 : 0)
+}
+
+function box(ctx, node, w, h, st = {}, sized = false) {
+  const s = styleOf(ctx, node), b = s.panel ? 1 : 0
+  const ml = s.ml === 'auto' ? 0 : s.ml, mr = s.mr === 'auto' ? 0 : s.mr
+  const room = Math.max(1, w - ml - mr)
+  const W = sized ? room : Math.min(room, s['max-w'] ?? Infinity, s.w ?? (s.ratio ? Math.floor(room * s.ratio) : room))
+  const x = s.ml === 'auto' ? s.mr === 'auto' ? (w - W) >> 1 : w - mr - W : ml
+  const edge = 2 * b + s.pt + s.pb
+  const given = h != null ? h - s.mt - s.mb : s.h
+  const iw = Math.max(1, W - 2 * b - s.pl - s.pr), ih = given != null ? Math.max(0, given - edge) : undefined
+  const inner = content(ctx, node, s, iw, ih, { ...st, c: join(st.c, s.c) })
+  const H = (ih ?? inner.h) + edge
+
+  const clickable = node.matches('a[href],button') && node.classList.contains('item')
+  const out = clickable ? actor(ctx, node, 'box item') : el('div', 'box')
+  if (s.bg) out.classList.add(s.bg)
+  if (isActive(node)) out.classList.add('active')
+  size(ctx, out, W, H)
+
+  if (b) {
+    const line = s.border ?? 't-line'
+    const title = node.dataset.title ?? (node.tagName === 'PRE' ? node.firstElementChild?.className.match(/language-(\S+)/)?.[1] : '')
+    const name = title && W > 8 ? cut(title, W - 6) : ''
+    const top = name
+      ? [{ t: '╭─ ', c: line }, { t: name, c: s.border ?? 't-dim' }, { t: ` ${'─'.repeat(W - 5 - width(name))}╮`, c: line }]
+      : [{ t: `╭${'─'.repeat(W - 2)}╮`, c: line }]
+    const head = textBox(ctx, [top], W), foot = textBox(ctx, [[{ t: `╰${'─'.repeat(W - 2)}╯`, c: line }]], W)
+    move(ctx, foot.el, 0, H - 1)
+    out.append(head.el, foot.el, column(ctx, '│', 0, 1, H - 2, line), column(ctx, '│', W - 1, 1, H - 2, line))
+  }
+  if (node.tagName === 'BLOCKQUOTE') out.append(column(ctx, '│', b, b, H - 2 * b))
+
+  if (s.scroll && ih != null) scrollPane(ctx, node, out, inner, { b, W, H, s })
+  else for (const child of inner.boxes) { move(ctx, child.el, b + s.pl + child.x, b + s.pt + child.y); out.append(child.el) }
+  return { el: out, x, y: s.mt, w: W, h: H + s.mt + s.mb }
+}
+
+function content(ctx, node, s, w, h, st) {
+  const text = (rows, align = s.align) => ({ boxes: [textBox(ctx, rows, w, align)], h: rows.length })
+  if (s.item) {
+    const end = [...node.children].find(n => n.classList.contains('end'))
+    const tail = end ? inline(ctx, end, st) : [], tailW = end ? natural(tail) : 0
+    const line = [...node.childNodes].filter(n => n !== end).flatMap(n => inline(ctx, n, st))
+    const row = cutRow(wrap(line, Infinity)[0], w - (tailW ? tailW + 2 : 0))
+    return text([tailW ? [...pad(row, w - tailW), ...wrap(tail, Infinity)[0]] : row], null)
+  }
+  switch (node.tagName) {
+    case 'HR': return text([[{ t: '─'.repeat(w), c: 't-line' }]])
+    case 'H1': case 'H2': case 'H3': case 'H4': case 'H5': case 'H6': {
+      const mark = '#'.repeat(+node.tagName[1]) + ' '
+      const rows = wrap([...node.childNodes].flatMap(n => inline(ctx, n, { ...st, c: join('t-accent t-bold', st.c) })), w - mark.length)
+      return text(rows.map((r, i) => [{ t: i ? ' '.repeat(mark.length) : mark, c: 't-dim' }, ...r]))
+    }
+    case 'PRE': return text(node.textContent.replace(/\n$/, '').replaceAll('\t', '    ').split('\n')
+      .flatMap(l => hardWrap(l, w)).map(t => [{ t, c: 't-code' }]))
+    case 'TABLE': return text(table(ctx, node, w, st), null)
+    case 'IMG': return photo(ctx, node, w)
+    case 'TUI-LIVE': return live(ctx, node.live, w)
+    case 'TEXTAREA': {
+      const rows = h ?? node.rows
+      return { boxes: [{ el: field(ctx, node, w, rows), x: 0, y: 0, w, h: rows }], h: rows }
+    }
+    case 'UL': case 'OL': return list(ctx, node, s, w, st)
+    case 'DETAILS': return details(ctx, node, w, st)
+  }
+  return s.row ? hstack(ctx, node, s, w, h, st) : vstack(ctx, units(ctx, node, st), s, w, h, st)
+}
+
+function vstack(ctx, list, s, w, h, st) {
+  const gap = s.gap ?? (s.prose ? 1 : 0)
+  const fit = u => u.node && styleOf(ctx, u.node).wide ? w : Math.min(w, s.measure ?? w)
+  const make = (u, height) => u.segs ? textBox(ctx, wrap(u.segs, fit(u)), fit(u), s.align) : box(ctx, u.node, fit(u), height, st)
+  const grows = u => h != null && u.node && styleOf(ctx, u.node).grow
+  const boxes = list.map(u => grows(u) ? null : make(u))
+  const flexible = list.filter(grows).length
+  if (flexible) {
+    let free = h - boxes.reduce((n, b) => n + (b?.h ?? 0), 0) - gap * (list.length - 1), left = flexible
+    list.forEach((u, i) => {
+      if (boxes[i]) return
+      const part = Math.max(1, Math.floor(free / left--))
+      free -= part
+      boxes[i] = make(u, part)
+    })
+  }
+  let y = 0
+  for (const b of boxes) { b.y += y; y += b.h + gap }
+  return { boxes, h: Math.max(0, y - gap) }
+}
+
+function hstack(ctx, node, s, w, h, st) {
+  const gap = s.gap ?? 0
+  const kids = [...node.childNodes].flatMap(n => {
+    if (n.nodeType === Node.TEXT_NODE) return n.data.trim() ? [{ segs: [{ ...st, t: n.data.trim() }], s: { ml: 0, mr: 0 } }] : []
+    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(SKIP) || styleOf(ctx, n).hidden) return []
+    return [{ node: n, s: styleOf(ctx, n), block: isBlock(ctx, n) }]
+  })
+  const num = v => v === 'auto' ? 0 : v
+  for (const k of kids) {
+    const own = k.segs ? natural(k.segs) : k.s.ratio === 1 ? w : k.s.ratio ? Math.floor((w - gap * (kids.length - 1)) * k.s.ratio) : k.s.w ?? (k.s.grow ? 0 : naturalWidth(ctx, k.node))
+    k.w = Math.min(w, own + num(k.s.ml) + num(k.s.mr))
+  }
+  // 폭이 모자라면 다음 줄로 넘긴다
+  const lines = [[]]
+  let used = 0
+  for (const k of kids) {
+    const need = Math.max(k.w, k.s.grow ? 1 : 0) + (lines.at(-1).length ? gap : 0)
+    if (lines.at(-1).length && used + need > w) { lines.push([]); used = 0 }
+    lines.at(-1).push(k)
+    used += need
+  }
+  const boxes = []
+  let y = 0
+  for (const line of lines) {
+    let free = w - line.reduce((n, k) => n + k.w, 0) - gap * (line.length - 1)
+    let growing = line.filter(k => k.s.grow).length
+    for (const k of line) if (k.s.grow) { const part = Math.floor(free / growing--); k.w += part; free -= part }
+    const height = lines.length === 1 ? h : undefined
+    const make = (k, tall) => {
+      if (k.block) return box(ctx, k.node, k.w, tall, st, true)
+      let segs = k.segs ?? inline(ctx, k.node, st)
+      if (k.s.grow) segs = segs.map(g => g.field || k.node.matches('progress') ? { ...g, t: g.field ? ' '.repeat(k.w) : gauge(k.node, k.w) } : g)
+      return textBox(ctx, wrap(segs, k.w), k.w, k.s.align)
+    }
+    let made = line.map(k => make(k, k.block ? height : undefined))
+    const tall = Math.max(0, ...made.map(b => b.h))
+    if (height == null) made = made.map((b, i) => line[i].s.panel && b.h < tall ? make(line[i], tall) : b)
+    let x = 0
+    line.forEach((k, i) => {
+      if (k.s.ml === 'auto') { x += free; free = 0 }
+      if (!k.block) made[i].x += num(k.s.ml)
+      made[i].x += x; made[i].y += y
+      x += k.w + gap
+      boxes.push(made[i])
+    })
+    y += height ?? tall
+  }
+  return { boxes, h: y }
+}
+
+function list(ctx, node, s, w, st) {
+  const boxes = []
+  let y = 0, n = node.start ?? 1
+  for (const li of node.children) {
+    if (styleOf(ctx, li).hidden) continue
+    const mark = node.tagName === 'OL' ? `${n++}. ` : '• ', mw = width(mark)
+    const item = box(ctx, li, w - mw, undefined, st)
+    if (li.querySelector(':scope > p') && boxes.length) y++
+    const dot = textBox(ctx, [[{ t: mark, c: 't-dim' }]], mw)
+    dot.y = y; item.x += mw; item.y += y
+    boxes.push(dot, item)
+    y += item.h + (s.gap ?? 0)
+  }
+  return { boxes, h: Math.max(0, y - (boxes.length ? s.gap ?? 0 : 0)) }
+}
+
+function details(ctx, node, w, st) {
+  const summary = node.querySelector(':scope > summary')
+  const label = [{ t: `[${node.open ? '-' : '+'}] ${summary?.textContent.trim() ?? ''}`, src: summary, actor: 'toggle t-accent t-bold' }]
+  const head = textBox(ctx, wrap(label, w), w)
+  if (!node.open) return { boxes: [head], h: head.h }
+  const inner = vstack(ctx, units(ctx, node, st, summary), { gap: 1 }, w - 4, undefined, st)
+  for (const b of inner.boxes) { b.x += 4; b.y += head.h + 1 }
+  return { boxes: [head, ...inner.boxes], h: head.h + 1 + inner.h }
+}
+
+function table(ctx, node, max, st) {
+  const cells = [...node.rows].map(tr => [...tr.cells].map(c => ({
+    align: c.align || styleOf(ctx, c).align,
+    segs: [...c.childNodes].flatMap(n => inline(ctx, n, c.tagName === 'TH' ? { ...st, c: 't-bold t-hi' } : st)),
+  })))
+  const count = Math.max(0, ...cells.map(r => r.length))
+  if (!count) return []
+  const widths = Array.from({ length: count }, (_, i) => Math.max(2, ...cells.map(r => natural(r[i]?.segs ?? []))))
+  const over = () => widths.reduce((a, b) => a + b) > max - 3 * count - 1
+  while (over() && Math.max(...widths) > 2) widths[widths.indexOf(Math.max(...widths))]--
+  const rule = (a, b, c) => [{ t: a + widths.map(w => '─'.repeat(w + 2)).join(b) + c, c: 't-line' }]
+  return [
+    rule('╭', '┬', '╮'),
+    ...cells.flatMap((r, i) => {
+      const cols = widths.map((w, k) => wrap(r[k]?.segs ?? [], w))
+      const lines = Array.from({ length: Math.max(...cols.map(c => c.length)) }, (_, y) =>
+        [...cols.flatMap((c, k) => [{ t: k ? ' │ ' : '│ ', c: 't-line' }, ...pad(c[y] ?? [], widths[k], r[k]?.align)]), { t: ' │', c: 't-line' }])
+      return i ? [rule('├', '┼', '┤'), ...lines] : lines
+    }),
+    rule('╰', '┴', '╯'),
+  ]
+}
+
+/* 이미지는 원본 해상도로 보여 주고 차지하는 자리만 칸에 맞춘다 */
+const photos = new Map()
+function photo(ctx, node, w) {
+  const known = photos.get(node.src)
+  if (!known?.w) {
+    if (!known) {
+      const img = new Image()
+      const done = info => { photos.set(node.src, info); hosts.forEach(h => h.schedule()) }
+      photos.set(node.src, { state: '…' })
+      img.src = node.src
+      img.decode().then(() => done({ w: img.naturalWidth, h: img.naturalHeight }), () => done({ state: '✕' }))
+    }
+    const rows = wrap([{ t: `[${photos.get(node.src).state} ${node.alt || 'image'}]`, c: 't-dim' }], w)
+    return { boxes: [textBox(ctx, rows, w)], h: rows.length }
+  }
+  const want = parseFloat(node.getAttribute('width')) || known.w
+  const cols = Math.max(1, Math.min(w, Math.round(want / ctx.w)))
+  const rows = Math.max(1, Math.round(cols * ctx.w * known.h / known.w / ctx.h))
+  const link = node.closest('a[href]')
+  const out = link ? actor(ctx, link, 'box') : el('div', 'box')
+  out.append(el('img', 'photo', { src: node.src, alt: node.alt }))
+  size(ctx, out, cols, rows)
+  return { boxes: [{ el: out, x: 0, y: 0, w: cols, h: rows }], h: rows }
+}
+
+/* 글자로 바꿀 수 없는 요소(iframe, video, .live)는 원본을 그 자리에 그대로 보여 준다.
+   slot으로 연결하므로 화면을 다시 그려도 iframe이 다시 로드되지 않는다. */
+let serial = 0
+function adopt(host, watcher) {
+  for (const node of host.querySelectorAll(LIVE)) {
+    if (node.closest('[slot^=tui-]') || node.parentElement.closest(LIVE)) continue
+    const mark = el('tui-live')
+    mark.live = node
+    if (node.classList.contains('wide')) mark.className = 'wide'
+    node.replaceWith(mark)
+    node.slot = `tui-${++serial}`
+    host.append(node)
+    host.lives.set(node, mark)
+    watcher.observe(node)
+  }
+  for (const [node, mark] of host.lives) if (!mark.isConnected) {
+    watcher.unobserve(node); node.remove(); host.lives.delete(node)
+  }
+}
+function live(ctx, node, w) {
+  node.style.width = w * ctx.w + 'px'
+  node.style.margin = '0'
+  if (getComputedStyle(node).display === 'inline') node.style.display = 'block'
+  const h = Math.max(1, Math.ceil(node.offsetHeight / ctx.h))
+  const out = el('div', 'slot')
+  out.append(el('slot', '', { name: node.slot }))
+  size(ctx, out, w, h)
+  ctx.heights.set(node, h)
+  return { boxes: [{ el: out, x: 0, y: 0, w, h }], h }
+}
+
+/* 스크롤은 줄 단위로 움직이고, 막대는 오른쪽 테두리 칸에 글자로 그린다 */
+const tops = new WeakMap()
+function scrollPane(ctx, node, out, inner, { b, W, H, s }) {
+  const rows = H - 2 * b, total = inner.h + s.pt + s.pb
+  const pane = el('div', 'pane', { tabIndex: 0 }), sheet = el('div')
+  pane.setAttribute('role', 'region')
+  if (node.dataset.title) pane.setAttribute('aria-label', node.dataset.title)
+  move(ctx, pane, b, b); size(ctx, pane, W - 2 * b, rows); size(ctx, sheet, 1, total)
+  for (const child of inner.boxes) { move(ctx, child.el, s.pl + child.x, s.pt + child.y); pane.append(child.el) }
+  pane.append(sheet); out.append(pane)
+  ctx.sources.set(pane, node)
+  ctx.after.push(() => { pane.scrollTop = (tops.get(node) ?? 0) * ctx.h })
+
+  let rest = 0
+  pane.addEventListener('wheel', e => {
+    if (e.ctrlKey || total <= rows) return
+    e.preventDefault()
+    rest += e.deltaMode ? e.deltaY * ctx.h : e.deltaY
+    const lines = Math.trunc(rest / ctx.h)
+    rest -= lines * ctx.h
+    pane.scrollTop += lines * ctx.h
+  }, { passive: false })
+  pane.addEventListener('scrollend', () => { pane.scrollTop = Math.round(pane.scrollTop / ctx.h) * ctx.h })
+
+  let paint = () => {}
+  if (b && total > rows) {
+    const long = Math.max(1, Math.round(rows * rows / total))
+    const thumb = column(ctx, '█', W - 1, 1, long, 'thumb'), track = el('div', 'track')
+    move(ctx, track, W - 1, 1); size(ctx, track, 1, rows)
+    out.append(thumb, track)
+    paint = () => move(ctx, thumb, W - 1, 1 + Math.round(pane.scrollTop / ctx.h / (total - rows) * (rows - long)))
+    const jump = e => {
+      const at = (e.clientY - track.getBoundingClientRect().top) / ctx.h - long / 2
+      pane.scrollTop = Math.round(at / Math.max(1, rows - long) * (total - rows)) * ctx.h
+    }
+    track.onpointerdown = e => { track.setPointerCapture(e.pointerId); jump(e) }
+    track.onpointermove = e => { if (track.hasPointerCapture(e.pointerId)) jump(e) }
+    ctx.after.push(paint)
+  }
+  pane.addEventListener('scroll', () => { tops.set(node, pane.scrollTop / ctx.h); paint() })
+}
+
+/* ---------- 연결 ---------- */
+const hosts = new Set()
+const sheet = document.currentScript.src.replace(/\.js(\?.*)?$/, '.css')
+
+function mount(host) {
+  const shadow = host.attachShadow({ mode: 'open' })
+  const root = el('div', 'tui-root')
+  let styled = false
+  shadow.append(el('link', '', { rel: 'stylesheet', href: sheet, onload() { styled = true; schedule() } }), root)
+  host.lives = new Map()
+  let ctx = null, queued = false, composing = false, pressed = false
+
+  const draw = () => {
+    queued = false
+    if (composing || pressed || !styled) return
+    const css = getComputedStyle(host)
+    const cw = parseFloat(css.fontSize) / 2, ch = parseFloat(css.lineHeight)
+    const cols = Math.floor(host.clientWidth / cw)
+    if (!cols) return
+    adopt(host, liveSize)
+    const screen = host.classList.contains('tui-screen')
+    const active = shadow.activeElement, focused = ctx?.sources.get(active)
+    const caret = active?.selectionStart
+    ctx = { w: cw, h: ch, cols, styles: new Map(), sources: new WeakMap(), heights: new Map(), after: [] }
+    const main = box(ctx, host, cols, screen ? Math.floor(host.clientHeight / ch) : undefined)
+    move(ctx, main.el, main.x, main.y)
+    root.replaceChildren(main.el)
+    size(ctx, root, cols, main.h)
+    root.style.left = Math.floor((host.clientWidth - cols * cw) / 2) + 'px'
+    ctx.after.forEach(f => f())
+    if (focused) {
+      const again = [...root.querySelectorAll('a,button,.pane,.field')].find(n => ctx.sources.get(n) === focused)
+      again?.focus({ preventScroll: true })
+      if (caret != null && again?.setSelectionRange && again.type !== 'number') again.setSelectionRange(caret, caret)
+    }
+    host.dataset.tuiReady = ''
+    changes.takeRecords()
+    // 처음 자리를 잡은 요소는 폭이 정해진 뒤에야 높이를 알 수 있다
+    if ([...ctx.heights].some(([n, h]) => Math.max(1, Math.ceil(n.offsetHeight / ch)) !== h)) schedule()
+  }
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(draw) } }
+
+  const changes = new MutationObserver(records => {
+    if (records.some(r => !(r.target.nodeType === Node.ELEMENT_NODE ? r.target : r.target.parentElement)?.closest('[slot^=tui-]'))) schedule()
+  })
+  changes.observe(host, { subtree: true, childList: true, attributes: true, characterData: true })
+  const liveSize = new ResizeObserver(entries => {
+    if (entries.some(e => ctx?.heights.get(e.target) !== Math.max(1, Math.ceil(e.target.offsetHeight / ctx.h)))) schedule()
+  })
+  let seen = ''
+  new ResizeObserver(() => {
+    const now = host.classList.contains('tui-screen') ? `${host.clientWidth}x${host.clientHeight}` : `${host.clientWidth}`
+    if (now !== seen) { seen = now; schedule() }
+  }).observe(host)
+
+  root.addEventListener('click', e => {
+    const out = e.target.closest('a,button'), src = out && ctx.sources.get(out)
+    if (!src) return
+    e.preventDefault()
+    e.stopPropagation()
+    src.dispatchEvent(new MouseEvent('click', {
+      bubbles: true, cancelable: true, view: window, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey,
+    }))
+  })
+  // checked와 value는 속성 변경으로 감지되지 않는다
+  host.addEventListener('change', schedule)
+  host.addEventListener('toggle', schedule, true)
+  // 한글을 조합하는 동안 다시 그리면 조합이 끊긴다
+  root.addEventListener('compositionstart', () => { composing = true })
+  root.addEventListener('compositionend', () => { composing = false; schedule() })
+
+  // 누르는 도중에 다시 그리면 버튼이 교체되어 click이 발생하지 않는다
+  root.addEventListener('pointerdown', () => { pressed = true })
+  for (const type of ['pointerup', 'pointercancel'])
+    addEventListener(type, () => { if (pressed) setTimeout(() => { pressed = false; schedule() }) }, true)
+
+  hosts.add({ host, schedule })
+  schedule()
+}
+
+window.TUI = {
+  mount,
+  width,
+  scrollTop(node, row) {
+    if (row === undefined) return tops.get(node) ?? 0
+    tops.set(node, row)
+    for (const h of hosts) if (h.host.contains(node)) h.schedule()
+  },
+}
+const start = () => document.querySelectorAll('.tui').forEach(h => h.shadowRoot || mount(h))
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start)
+else start()
+})()
