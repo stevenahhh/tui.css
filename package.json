@@ -1,0 +1,22 @@
+{
+  "name": "tui.css",
+  "version": "0.1.0",
+  "description": "HTML 클래스로 만드는 텍스트 전용 TUI. 웹과 터미널에서 같은 화면을 그린다.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://stevenahhh.github.io/tui.css/",
+  "repository": "github:stevenahhh/tui.css",
+  "bin": {
+    "tui": "src/term/main.js"
+  },
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "scripts": {
+    "build": "bun scripts/build.js",
+    "tui": "bun src/term/main.js"
+  },
+  "dependencies": {
+    "happy-dom": "21.0.4"
+  }
+}
