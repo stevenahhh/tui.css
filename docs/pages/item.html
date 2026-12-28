@@ -1,5 +1,5 @@
 <h2 id="basic">기본</h2>
-<p><code>a</code>나 <code>button</code>에 <code>item</code>을 쓰면 한 줄 전체를 클릭할 수 있습니다. 안쪽의 <code>end</code>는 오른쪽 끝에 놓입니다.</p>
+<p>메뉴나 파일 목록처럼 한 줄이 하나의 링크인 화면에 씁니다. <code>item</code>은 <code>a</code>와 <code>button</code>에 지정하며 글자가 없는 빈 곳을 눌러도 반응합니다. 개수나 날짜는 <code>end</code>로 감싸면 오른쪽 끝에 정렬됩니다.</p>
 <example>
   <nav class="panel w-30" data-title="메일">
     <a class="item px-1 active" href="#basic">받은 편지함 <span class="end">3</span></a>
@@ -7,10 +7,10 @@
     <button class="item px-1">새로 고침</button>
   </nav>
 </example>
-<p>긴 이름은 두 줄로 나누지 않고 끝을 …로 줄입니다. 전체 이름은 <code>title</code> 속성에 넣으면 마우스를 올렸을 때 나옵니다.</p>
+<p>항목의 높이가 들쭉날쭉해지지 않도록 긴 이름은 한 줄에서 자르고 …를 표시합니다. 잘린 이름을 확인할 방법이 필요하다면 <code>title</code> 속성에 전체 이름을 넣으세요. 마우스를 올렸을 때 나타납니다.</p>
 
 <h2 id="active">선택한 항목</h2>
-<p>아래 중 하나면 선택한 항목으로 표시합니다. 메뉴에서는 보조 기술도 이해하는 <code>aria-current</code>를 권장합니다.</p>
+<p>현재 위치는 배경색으로 표시합니다. 다음 네 가지 방법의 모양은 같지만 메뉴라면 화면 낭독기에도 현재 페이지를 알려 주는 <code>aria-current</code>가 적합합니다.</p>
 <classes head="방법|쓰는 곳">
 aria-current="page"|현재 페이지를 가리키는 링크
 aria-selected="true"|탭과 선택 목록
@@ -19,7 +19,7 @@ class="active"|그 밖의 경우
 </classes>
 
 <h2 id="touch">터치하기 쉽게</h2>
-<p>한 줄은 손가락으로 누르기에 좁습니다. 좁은 화면에서 아래에 1줄을 더해 누르는 영역을 넓힙니다.</p>
+<p>마우스로는 충분한 한 줄 높이도 손가락으로 누르기에는 부족합니다. 모바일에서만 아래쪽에 1줄을 더해 터치 영역을 키우는 방법을 권장합니다.</p>
 <code-block lang="html">
 <a class="item px-1 pb-1 md:pb-0" href="/post">글 제목</a>
 </code-block>

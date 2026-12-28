@@ -1,5 +1,5 @@
 <h2 id="basic">기본</h2>
-<p><code>table</code>에는 클래스가 필요 없습니다. 열 너비는 내용에 맞추고, 자리가 모자라면 넓은 열부터 줄여서 칸 안에서 줄을 바꿉니다.</p>
+<p>평범한 <code>table</code>을 쓰면 문자로 그린 표가 나옵니다. 각 열은 가장 긴 내용만큼 넓어지다가 화면이 좁아지면 폭이 큰 열부터 줄어듭니다. 줄어든 칸의 글은 잘리지 않고 다음 줄로 이어집니다.</p>
 <example>
   <table>
     <tr><th>이름</th><th>설명</th><th align="right">크기</th></tr>
@@ -9,7 +9,7 @@
 </example>
 
 <h2 id="align">정렬</h2>
-<p>칸에 <code>align="right"</code> 또는 <code>class="text-right"</code>를 씁니다. 숫자는 오른쪽으로 맞추면 비교하기 쉽습니다.</p>
+<p>금액이나 크기처럼 자릿수를 비교하는 열은 오른쪽으로 맞추는 편이 읽기 쉽습니다. 해당 칸에 HTML 속성 <code>align="right"</code>를 쓰거나 클래스 <code>class="text-right"</code>를 지정하면 됩니다.</p>
 
 <h2 id="limit">지원하지 않는 것</h2>
-<p><code>colspan</code>, <code>rowspan</code>, <code>caption</code>은 지원하지 않습니다. 칸 안에는 글자, 링크, 버튼, 배지를 넣을 수 있습니다.</p>
+<p>칸을 합치는 <code>colspan</code>과 <code>rowspan</code>, 표 제목인 <code>caption</code>은 아직 처리하지 못합니다. 칸에는 일반 텍스트 외에 배지, 버튼, 링크를 넣을 수 있습니다.</p>

@@ -1,28 +1,29 @@
 <h2 id="why">왜 필요한가</h2>
-<p>터미널 브라우저는 페이지의 JavaScript를 실행하지 않습니다. 받은 HTML에 내용이 들어 있으면 준비할 것이 없습니다. 스크립트로 내용을 만드는 페이지는 정적 HTML을 따로 만들어 알려 줍니다.</p>
+<p>서버가 보낸 HTML에 본문이 있다면 이 문서는 건너뛰어도 됩니다. 문제는 빈 HTML을 받은 뒤 JavaScript로 내용을 채우는 사이트입니다. <code>tui</code> 명령은 스크립트를 실행하지 않으므로 이런 사이트에서는 볼 내용이 없습니다. 완성된 HTML을 미리 만들어 두고 그 위치를 알려 주면 해결됩니다.</p>
 
 <h2 id="alternate">터미널용 주소 알리기</h2>
-<p><code>head</code>에 한 줄을 넣습니다. <code>tui</code>는 이 주소를 대신 열고 웹 브라우저는 무시합니다.</p>
+<p>원래 페이지의 <code>head</code>에 다음 링크를 추가합니다. <code>tui</code>로 접속하면 <code>href</code>에 지정한 페이지가 열리고 웹 방문자에게는 아무 영향이 없습니다.</p>
 <code-block lang="html">
 <link rel="alternate" type="text/html" media="tty" href="static/index.html">
 </code-block>
 
 <h2 id="generate">정적 HTML 만들기</h2>
-<p>사용하는 프레임워크에 정적 생성 기능이 있으면 그 결과를 쓰면 됩니다. 없으면 브라우저로 페이지를 열어 완성된 HTML을 저장합니다. 블로그 예제가 이 방법을 씁니다.</p>
+<p>사용하는 프레임워크가 정적 생성을 지원한다면 그 결과물을 연결하세요. 그런 기능이 없다면 브라우저를 자동으로 실행해 화면이 완성된 시점의 HTML을 저장하는 방법이 있습니다. 블로그 예제는 후자를 택했습니다.</p>
 <ul>
-  <li><a href="{{repo}}/blob/main/scripts/build-blog.js">scripts/build-blog.js</a>가 모든 경로를 열어 저장합니다.</li>
-  <li><a href="{{repo}}/tree/main/examples/blog/static">examples/blog/static</a>에 결과가 있습니다.</li>
+  <li>페이지를 차례로 열어 저장하는 코드: <a href="{{repo}}/blob/main/scripts/build-blog.js">scripts/build-blog.js</a></li>
+  <li>그렇게 만들어진 HTML: <a href="{{repo}}/tree/main/examples/blog/static">examples/blog/static</a></li>
 </ul>
-<p>내용이 바뀌면 다시 만들어야 합니다.</p>
+<p>저장한 HTML은 원본이 바뀌어도 자동으로 갱신되지 않습니다. 글을 추가하거나 고쳤다면 생성 과정을 다시 거쳐야 합니다.</p>
 
 <h2 id="check">확인하기</h2>
+<p>첫 명령으로 실제 화면을 살펴보고 둘째 명령으로 본문이 텍스트로 나오는지 점검합니다.</p>
 <code-block lang="sh">
 tui ./index.html
 tui ./index.html | head -40
 </code-block>
 
 <h2 id="external">웹 브라우저로 열 링크</h2>
-<p>터미널에서 클릭했을 때 웹 브라우저로 열어야 하는 링크에는 <code>data-external</code>을 씁니다.</p>
+<p>터미널에서 볼 수 없는 데모로 연결한다면 <code>data-external</code>을 추가하세요. 링크를 눌렀을 때 터미널 안에서 이동하지 않고 기본 웹 브라우저가 열립니다.</p>
 <code-block lang="html">
 <a href="https://example.com/demo" data-external>데모</a>
 </code-block>
