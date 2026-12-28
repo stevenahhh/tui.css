@@ -1,36 +1,35 @@
-<h2 id="how">작동 방식</h2>
-<p>HTML을 다른 것으로 교체하지 않습니다. 작성한 요소는 문서에 남아 있고 그 내용을 읽어 만든 글자 화면이 Shadow DOM에 따로 생깁니다. 원본에 변화가 생기면 <code>tui.js</code>가 감지해서 다음 프레임에 화면을 갱신합니다.</p>
+<h2 id="how">How it works</h2>
+<p>Your HTML stays in the page. <code>tui.js</code> reads it and draws a text screen in a Shadow DOM. When the HTML changes, the screen is redrawn in the next frame.</p>
 
-<h2 id="events">이벤트</h2>
-<p>사용자는 글자 화면을 누르지만 이벤트는 원본에서 발생합니다. 그래서 리스너를 등록하는 코드가 일반 웹페이지와 같습니다.</p>
+<h2 id="events">Events</h2>
+<p>Clicks and input on the screen are passed to the original elements, so add listeners there as usual.</p>
 <code-block lang="js">
 document.querySelector('#save').addEventListener('click', save)
 </code-block>
-<p>원본까지 전달되는 이벤트는 <code>click</code>, <code>input</code>, <code>change</code>, <code>submit</code> 네 가지입니다. 그 밖의 이벤트, 예컨대 <code>mouseenter</code>나 <code>keydown</code>에 의존하는 코드는 작동하지 않습니다.</p>
+<p>Only <code>click</code>, <code>input</code>, <code>change</code> and <code>submit</code> are passed on. Events such as <code>mouseenter</code> and <code>keydown</code> do not fire on the original elements.</p>
 
-<h2 id="dom">DOM 수정</h2>
-<p>새 요소를 넣거나 텍스트, 속성, 클래스를 고치면 별도의 호출 없이 반영됩니다. 예외는 스크립트에서 직접 바꾼 <code>input.value</code>와 <code>checked</code>입니다. 브라우저가 이 변화를 알려 주지 않기 때문에 <code>change</code> 이벤트를 함께 발생시켜야 합니다.</p>
+<h2 id="dom">Changing the DOM</h2>
+<p>Added elements and changes to text, classes and attributes appear on the screen. Browsers do not report changes that scripts make to <code>input.value</code> and <code>checked</code>, so dispatch a <code>change</code> event after them.</p>
 <code-block lang="js">
-input.value = '새 값'
+input.value = 'New value'
 input.dispatchEvent(new Event('change', { bubbles: true }))
 </code-block>
 
-<h2 id="api">TUI 객체</h2>
-<p>전역 객체 <code>TUI</code>에서 다음 함수를 제공합니다.</p>
-<classes head="함수|동작">
-TUI.mount(element)|나중에 추가한 요소에 적용하기
-TUI.width(text)|글자가 차지하는 칸 수
-TUI.scrollTop(element)|scroll 요소의 현재 위치, 단위는 줄
-TUI.scrollTop(element, row)|scroll 요소를 row번째 줄로 이동
+<h2 id="api">The TUI object</h2>
+<classes head="Function|Effect">
+TUI.mount(element)|Converts an element added later
+TUI.width(text)|Returns the number of cells the text takes
+TUI.scrollTop(element)|Returns the position of a scroll element, in rows
+TUI.scrollTop(element, row)|Scrolls a scroll element to the given row
 </classes>
-<p><code>.tui</code> 요소가 처음부터 HTML에 있었다면 직접 호출할 일이 없습니다. 스크립트로 나중에 만든 요소에 한해 문서에 추가한 뒤 한 번 호출하세요. 같은 요소에 두 번 호출하면 오류가 발생합니다.</p>
+<p>Elements with <code>.tui</code> in the page are converted automatically. For elements created later, call <code>TUI.mount</code> once per element.</p>
 <code-block lang="js">
 const box = document.createElement('div')
 box.className = 'tui'
-box.innerHTML = '<p class="panel px-1">나중에 추가한 패널</p>'
+box.innerHTML = '<p class="panel px-1">A panel added later</p>'
 document.body.append(box)
 TUI.mount(box)
 </code-block>
 
-<h2 id="framework">React, Vue 같은 프레임워크</h2>
-<p>결과로 만들어진 DOM을 읽는 방식이라 원리상 함께 쓸 수 있지만 검증을 마치지 않았습니다. 특히 <code>iframe</code>, <code>video</code>, <code>.live</code>는 <code>tui.js</code>가 원본 안에서 자리를 옮기기 때문에 프레임워크가 같은 요소를 갱신할 때 충돌할 가능성이 있습니다.</p>
+<h2 id="framework">React, Vue and other frameworks</h2>
+<p>DOM created by a framework is read in the same way, but this has not been tested. <code>tui.js</code> moves <code>iframe</code>, <code>video</code> and <code>.live</code> elements within the original DOM, which may conflict with a framework that manages them.</p>

@@ -1,4 +1,4 @@
-/* 예제 블로그는 JavaScript로 화면을 만든다. 브라우저에서 모든 경로를 열어 터미널용 정적 HTML로 저장한다 */
+/* The blog example builds its screen with JavaScript. Open every route in a browser and save static HTML for terminals */
 import { rm } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
@@ -24,7 +24,7 @@ const SERIALIZE = `(() => {
 })()`
 const settled = cond => `new Promise((done, fail) => {
   const end = Date.now() + 15000
-  const look = () => { try { if (${cond}) return done(1) } catch {} Date.now() > end ? fail(new Error('시간 초과: ' + location.hash)) : requestAnimationFrame(look) }
+  const look = () => { try { if (${cond}) return done(1) } catch {} Date.now() > end ? fail(new Error('Timed out: ' + location.hash)) : requestAnimationFrame(look) }
   look()
 })`
 const READY = `cache.get('posts').state === 'ok' && ![...cache.values()].some(e => e.state !== 'ok')`
@@ -37,9 +37,9 @@ const posts = JSON.parse(await view.evaluate(`JSON.stringify(cache.get('posts').
 for (const hash of ['#/', '#/about', '#/portfolio', ...posts.map(id => '#/post/' + encodeURIComponent(id))]) {
   await view.evaluate(`(location.hash = ${JSON.stringify(hash)}, new Promise(done => setTimeout(done)))`)
   await view.evaluate(settled(`${READY} && current === location.hash`))
-  // tui.js가 iframe 자리를 잡을 때까지 두 프레임 기다린다
+  // Wait two frames for tui.js to place the iframes
   await view.evaluate(`new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(1))))`)
   const page = JSON.parse(await view.evaluate(SERIALIZE))
   await Bun.write(`${out}/${page.name}`, page.html)
 }
-console.log(`examples/blog/static: ${posts.length + 3}개`)
+console.log(`examples/blog/static: ${posts.length + 3} pages`)

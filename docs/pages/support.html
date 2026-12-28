@@ -1,40 +1,40 @@
-<h2 id="browsers">웹 브라우저</h2>
-<classes head="브라우저|상태">
-Safari 계열(WebKit)|모든 문서와 블로그 예제를 확인함
-Chrome 계열|주요 화면을 확인함
-Firefox|확인하지 않음
+<h2 id="browsers">Web browsers</h2>
+<classes head="Browser|Status">
+Safari family (WebKit)|All documentation pages and the blog example tested
+Chrome family|Main screens tested
+Firefox|Not tested
 </classes>
-<p>글자를 나누는 데 <code>Intl.Segmenter</code>를 사용하므로 이 기능이 없는 브라우저에서는 작동하지 않습니다. JavaScript가 꺼져 있을 때도 내용은 읽을 수 있습니다. 글자 화면 없이 원본 HTML이 브라우저 기본 스타일로 표시됩니다.</p>
+<p>The browser must support <code>Intl.Segmenter</code>. With JavaScript turned off, the original HTML is shown with default styles instead of the text screen.</p>
 
-<h2 id="terminals">터미널</h2>
-<classes head="터미널|상태">
-Ghostty|이미지까지 확인함
-xterm.js|클릭, 스크롤, 이미지를 확인함
-그 밖의 터미널|마우스 입력(SGR 1006)을 지원하면 작동할 것으로 예상함
+<h2 id="terminals">Terminals</h2>
+<classes head="Terminal|Status">
+Ghostty|Tested, including images
+xterm.js|Clicking, scrolling and images tested
+Others|Expected to work if they support SGR 1006 mouse input
 </classes>
-<p>모든 확인은 macOS에서 했습니다. SSH로 접속한 환경과 tmux 안에서는 시험해 보지 않았습니다.</p>
+<p>All tests ran on macOS. tmux and SSH have not been tested.</p>
 
-<h2 id="limits">아직 지원하지 않는 기능</h2>
+<h2 id="limits">Not supported yet</h2>
 <ul>
-  <li>표에서 <code>colspan</code>, <code>rowspan</code>으로 칸 합치기</li>
-  <li><code>label</code>을 눌러 입력창에 커서 두기</li>
-  <li>Tailwind의 <code>w-[37px]</code>처럼 임의로 지정한 크기와 소수, 음수 단위</li>
-  <li>터미널에서 폼 작성과 제출</li>
-  <li>터미널에서 로그인하거나 페이지의 JavaScript 실행하기</li>
+  <li>Typing in fields or submitting forms in a terminal</li>
+  <li>Running JavaScript or signing in to a site in a terminal</li>
+  <li><code>colspan</code> and <code>rowspan</code> in tables</li>
+  <li>Fractions, negative numbers and arbitrary values such as Tailwind's <code>w-[37px]</code></li>
+  <li>Moving to a field by clicking its <code>label</code></li>
 </ul>
 
-<h2 id="a11y">접근성</h2>
-<p>글자처럼 보이는 링크와 버튼, 입력창도 내부에서는 실제 HTML 요소입니다. 따라서 마우스 없이 Tab과 Enter로 조작할 수 있습니다. 세로 테두리와 스크롤 막대는 화면 낭독기가 읽지 않도록 처리했지만 가로 테두리와 표의 선은 아직 읽힐 수 있습니다. 실제 화면 낭독기를 사용한 시험은 하지 못했습니다.</p>
+<h2 id="a11y">Accessibility</h2>
+<p>Links, buttons and fields are real HTML elements, so Tab and Enter work. Screen readers skip vertical borders and scrollbars, but they may read horizontal borders and table lines. This has not been tested with a screen reader.</p>
 
-<h2 id="trouble">문제 해결</h2>
-<h3>화면이 비어 있습니다</h3>
-<p>스타일시트를 불러오지 못했을 때 나타나는 증상입니다. 개발자 도구의 네트워크 탭에서 <code>tui.css</code> 요청이 실패했는지 보고 이 파일이 <code>tui.js</code>와 같은 폴더에 있는지 확인하세요.</p>
-<h3>칸이 어긋납니다</h3>
-<p>먼저 <code>--tui-font</code>가 짝수인지 확인합니다. 값이 정상이라면 폰트 요청을 살펴보세요. 다른 도메인에서 폰트를 받을 때는 그 서버의 CORS 설정이 필요합니다.</p>
-<h3>scroll이 작동하지 않습니다</h3>
-<p>상자의 높이가 정해지지 않아 넘치는 내용이 없는 상황입니다. <code>h-N</code>으로 줄 수를 지정하거나 <code>tui-screen</code>을 쓰는 페이지라면 <code>grow</code>를 추가합니다.</p>
-<h3>터미널에서 내용이 나오지 않습니다</h3>
-<p>본문을 JavaScript로 만드는 사이트일 가능성이 큽니다. <a href="static.html">터미널용 페이지</a>에서 해결 방법을 안내합니다.</p>
+<h2 id="trouble">Troubleshooting</h2>
+<h3>The screen is empty</h3>
+<p><code>tui.js</code> could not load <code>tui.css</code>. Check the network tab in the developer tools and make sure both files are in the same folder.</p>
+<h3>Characters do not line up</h3>
+<p>Either the font did not load or <code>--tui-font</code> is an odd number. If the font comes from another domain, that server must allow it with CORS.</p>
+<h3>scroll does not work</h3>
+<p>The element has no fixed height. Add <code>h-N</code>, or use <code>grow</code> inside <code>tui-screen</code>.</p>
+<h3>The page is empty in a terminal</h3>
+<p>The content is created by JavaScript. Provide a <a href="static.html">page for terminals</a>.</p>
 
-<h2 id="report">문제 알리기</h2>
-<p>버그를 발견했다면 <a href="{{repo}}/issues">GitHub 이슈</a>로 알려 주세요. 문제가 생긴 HTML과 사용한 브라우저나 터미널의 이름이 있으면 원인을 찾기 쉽습니다. 직접 수정할 계획이라면 <a href="{{repo}}/blob/main/CONTRIBUTING.md">기여 안내</a>에서 작업 순서를 확인하세요.</p>
+<h2 id="report">Report a problem</h2>
+<p>Open a <a href="{{repo}}/issues">GitHub issue</a> with the HTML you used and the name of your browser or terminal. To fix something yourself, start with the <a href="{{repo}}/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>

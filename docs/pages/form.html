@@ -1,30 +1,28 @@
-<h2 id="example">예제</h2>
-<p>다음 폼에 자주 쓰는 입력 요소를 모았습니다. 이름과 입력창을 <code>row</code>로 묶고 이름의 폭을 똑같이 지정하면 세로줄이 맞습니다.</p>
+<h2 id="example">Example</h2>
 <example>
-  <form class="panel px-1" data-title="가입">
-    <div class="row gap-1"><label class="w-8" for="name">이름</label><input class="grow" id="name" placeholder="홍길동"></div>
-    <div class="row gap-1"><label class="w-8" for="role">역할</label><select id="role"><option>개발자</option><option>디자이너</option></select></div>
-    <p><input type="checkbox" id="agree" checked aria-label="약관 동의"> <label for="agree">약관에 동의합니다</label></p>
-    <p><input type="radio" name="plan" checked aria-label="무료"> 무료 <input type="radio" name="plan" aria-label="유료"> 유료</p>
-    <textarea class="mt-1" rows="3" aria-label="메모" placeholder="메모"></textarea>
-    <p class="mt-1"><button class="btn">저장</button></p>
+  <form class="panel px-1" data-title="Sign up">
+    <div class="row gap-1"><label class="w-8" for="name">Name</label><input class="grow" id="name" placeholder="Ada Lovelace"></div>
+    <div class="row gap-1"><label class="w-8" for="role">Role</label><select id="role"><option>Developer</option><option>Designer</option></select></div>
+    <p><input type="checkbox" id="agree" checked aria-label="Accept the terms"> <label for="agree">I accept the terms</label></p>
+    <p><input type="radio" name="plan" checked aria-label="Free"> Free <input type="radio" name="plan" aria-label="Paid"> Paid</p>
+    <textarea class="mt-1" rows="3" aria-label="Notes" placeholder="Notes"></textarea>
+    <p class="mt-1"><button class="btn">Save</button></p>
   </form>
 </example>
 
-<h2 id="size">입력창 크기</h2>
-<p>HTML 속성과 클래스 중 편한 쪽을 선택합니다.</p>
-<classes head="방법|크기">
-size="30"|30칸
-class="w-30"|30칸
-class="grow"|row 안에서 남은 폭 전부
-rows="3"|textarea의 높이 3줄
+<h2 id="size">Field size</h2>
+<classes head="Markup|Size">
+size="30"|30 cells
+class="w-30"|30 cells
+class="grow"|All remaining width inside a row
+rows="3"|3 rows, for a textarea
 </classes>
 
-<h2 id="label">이름표</h2>
-<p>화면 낭독기 사용자는 이름이 없는 입력창의 용도를 알 수 없습니다. <code>label</code>의 <code>for</code>를 입력창의 id와 연결하거나 이름을 화면에 표시하지 않을 때는 <code>aria-label</code>을 지정하세요. 현재는 <code>label</code>을 눌러도 커서가 입력창으로 옮겨 가지 않습니다.</p>
+<h2 id="label">Labels</h2>
+<p>Name every field with <code>for</code> on a <code>label</code>, or with <code>aria-label</code>. Screen readers use this name. Clicking a <code>label</code> does not move the cursor to its field yet.</p>
 
-<h2 id="submit">값 읽기와 제출</h2>
-<p>화면에 보이는 입력창에 글자를 쓰면 원본 HTML의 값도 함께 바뀝니다. 따라서 기존 폼 코드를 고치지 않고 <code>input</code>, <code>change</code>, <code>submit</code> 이벤트를 받거나 <code>FormData</code>로 값을 모을 수 있습니다. 한 줄 입력창에서는 Enter로도 제출됩니다.</p>
+<h2 id="submit">Reading and submitting values</h2>
+<p>What the user types goes straight to the original element. Use the <code>input</code>, <code>change</code> and <code>submit</code> events and <code>FormData</code> as usual. Pressing Enter in a single-line field submits the form.</p>
 <code-block lang="js">
 document.querySelector('form').onsubmit = event => {
   event.preventDefault()

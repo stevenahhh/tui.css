@@ -1,24 +1,24 @@
 <example>
   <section class="panel px-1" data-title="hello">
-    <a class="item active" href="install.html">설치하기 <span class="end">2분</span></a>
-    <a class="item" href="terminal.html">터미널에서 열기</a>
-    <p class="mt-1">한글과 English가 섞여도 <b>칸이 맞습니다</b>.</p>
+    <a class="item active" href="install.html">Install <span class="end">new</span></a>
+    <a class="item" href="terminal.html">Open in a terminal</a>
+    <p class="mt-1">Every character <b>sits on the grid</b>.</p>
   </section>
 </example>
 
-<h2 id="features">특징</h2>
+<h2 id="features">Features</h2>
 <ul>
-  <li><b>화면 요소가 전부 글자입니다.</b> 이미지나 CSS 테두리로 흉내 내는 대신 체크박스, 표, 테두리, 스크롤 막대까지 문자로 출력합니다.</li>
-  <li><b>새로 배울 마크업이 없습니다.</b> 익숙한 <code>a</code>, <code>button</code>, <code>form</code>을 그대로 쓰고 이벤트도 평소처럼 받습니다.</li>
-  <li><b>한글이 섞여도 줄이 맞습니다.</b> 한글 한 글자를 2칸으로 세어 줄바꿈 위치를 정합니다. 칸의 폭은 D2Coding Nerd Font가 고정합니다.</li>
-  <li><b>터미널용 화면을 따로 만들지 않습니다.</b> 웹에서 쓰는 배치 코드를 <code>tui</code> 명령도 함께 사용합니다.</li>
+  <li><b>Everything is text.</b> Borders, tables, scrollbars and checkboxes are drawn with characters, not with images or CSS borders.</li>
+  <li><b>No new markup to learn.</b> Write ordinary <code>a</code>, <code>button</code> and <code>form</code> elements. Events work as usual.</li>
+  <li><b>Wide characters line up.</b> Korean, Chinese and Japanese characters count as 2 cells when lines are wrapped. D2Coding Nerd Font fixes the width of each cell.</li>
+  <li><b>One page, two places.</b> The <code>tui</code> command uses the same layout code to draw your page in a terminal.</li>
 </ul>
 
-<h2 id="quick">바로 써 보기</h2>
-<p>빌드 과정이 없으므로 파일 하나면 충분합니다. 다음 코드를 복사해 <code>index.html</code>을 만들고 브라우저로 열어 보세요.</p>
+<h2 id="quick">Quick start</h2>
+<p>There is no build step. Save this as <code>index.html</code> and open it in a browser.</p>
 <code-block lang="html">
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,14 +26,14 @@
   <script src="https://cdn.jsdelivr.net/gh/stevenahhh/tui.css@v{{version}}/tui.js"></script>
 </head>
 <body class="tui">
-  <section class="panel px-1" data-title="hello">안녕 TUI</section>
+  <section class="panel px-1" data-title="hello">Hello TUI</section>
 </body>
 </html>
 </code-block>
 
-<h2 id="next">다음에 읽을 문서</h2>
+<h2 id="next">Where to go next</h2>
 <ul>
-  <li>클래스 뒤에 쓰는 숫자의 의미가 궁금하면 <a href="grid.html">칸과 줄</a>부터 읽습니다.</li>
-  <li>메뉴와 본문처럼 영역을 나누려면 <a href="layout.html">배치</a>로 넘어갑니다.</li>
-  <li>실제 사이트에 적용한 모습은 <a href="examples/blog/index.html">블로그 예제</a>에 있습니다.</li>
+  <li>Read <a href="grid.html">Cells and rows</a> to learn what the numbers in class names mean.</li>
+  <li>Read <a href="layout.html">Layout</a> to split the screen into areas.</li>
+  <li>Open the <a href="examples/blog/index.html">blog example</a> to see a complete site.</li>
 </ul>

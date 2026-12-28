@@ -1,4 +1,4 @@
-/* 클래스를 터미널 색으로 바꾼다. 색 값은 웹과 같은 tui.css에서 읽는다 */
+/* Turns classes into terminal colors. Values come from tui.css, as on the web */
 const css = await Bun.file(`${import.meta.dir}/../../tui.css`).text()
 const tokens = selector => Object.fromEntries(
   [...css.slice(css.indexOf(selector + ' {')).split('}')[0].matchAll(/--tui-(\w+): (#\w+)/g)].map(m => [m[1], m[2]]))

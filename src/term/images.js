@@ -1,4 +1,4 @@
-/* Kitty 그래픽 프로토콜로 원본 이미지를 보여 준다
+/* Shows original images with the Kitty graphics protocol
    https://sw.kovidgoyal.net/kitty/graphics-protocol/ */
 import { allowed, read } from './page.js'
 
@@ -13,7 +13,7 @@ export class Images {
 
   constructor(changed) { this.changed = changed }
 
-  /* 배치에 쓸 크기. 아직 모르면 읽기 시작하고 끝나면 알린다 */
+  /* Size for the layout. Starts loading if it is unknown and reports when done */
   size(src, from) {
     const url = URL.parse(src, from), key = url?.href
     if (!url || !allowed(url, from)) return { state: '✕' }
@@ -28,11 +28,11 @@ export class Images {
   async #load(url) {
     const image = new Bun.Image((await read(url)).bytes)
     const { width, height } = await image.metadata()
-    if (width * height > MAX_PIXELS) throw new Error('이미지가 너무 큽니다.')
+    if (width * height > MAX_PIXELS) throw new Error('The image is too large.')
     return { w: width, h: height, png: Buffer.from(await image.png().bytes()).toString('base64') }
   }
 
-  /* 터미널이 저장 공간을 비우면서 버린 이미지를 다시 보낸다. 계속 실패하는 터미널에서 반복하지 않도록 입력 한 번에 한 번만 보낸다 */
+  /* Resends an image the terminal dropped to free storage. Once per input, so that a terminal that keeps failing does not loop */
   lost(id) {
     const info = [...this.#known.values()].find(i => i.id === id)
     if (!info || this.#resent.has(info)) return
@@ -42,8 +42,8 @@ export class Images {
   }
   allowResend() { this.#resent.clear() }
 
-  /* photos: 화면에 보이는 자리. text(rows)는 글자를 출력하고 다시 그린 줄을 알려 준다.
-     사진이 옮겨진 자리의 글자를 다시 그려야 이전 조각이 남지 않는 터미널이 있다 */
+  /* photos: visible areas. text(rows) prints the text and returns the rows it redrew.
+   Some terminals keep pieces of a moved image unless the text under it is redrawn */
   draw(photos, from, text) {
     const now = new Map(), copies = new Map()
     let sent = ''
@@ -64,7 +64,7 @@ export class Images {
     for (const [key, old] of this.#shown) {
       if (!moved(old, now.get(key))) continue
       for (let y = old.shown.y0; y < old.shown.y1; y++) stale.add(y)
-      // 같은 번호로 다시 배치하면 옮겨진다. 위치만 지워도 데이터까지 지우는 터미널이 있어 화면을 벗어난 이미지만 지운다
+      // Placing with the same number moves the image. Some terminals free the data along with a placement, so delete only images that left the screen
       if (now.has(key)) continue
       if (copies.has(old.info)) removed += apc(`a=d,d=i,${key}`)
       else if (old.info.id) { removed += apc(`a=d,d=I,i=${old.info.id}`); old.info.id = undefined }

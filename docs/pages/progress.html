@@ -1,19 +1,19 @@
-<h2 id="progress">진행 막대</h2>
-<p>막대와 백분율을 함께 표시하며 둘을 합친 폭은 따로 지정하지 않으면 20칸입니다. 더 길거나 짧게 만들려면 <code>w-N</code>을 추가합니다.</p>
+<h2 id="progress">Progress bar</h2>
+<p><code>w-N</code> sets the width, including the percentage. The default is 20 cells.</p>
 <example>
-  <p>빌드 <progress class="w-30" value="72" max="100"></progress></p>
+  <p>Build <progress class="w-30" value="72" max="100"></progress></p>
 </example>
-<p>작업이 진행되는 동안 스크립트에서 <code>value</code>를 갱신하면 막대가 따라 움직입니다. 끝나는 시점을 알 수 없는 상태는 표현하지 못해서 값을 생략하면 0%로 표시됩니다.</p>
+<p>The bar updates when <code>value</code> changes. A progress bar without a value shows 0%.</p>
 
-<h2 id="details">접기</h2>
-<p>자주 보지 않는 설명은 <code>details</code>로 접어 두고 <code>summary</code>에 제목을 씁니다. 처음부터 내용을 보여 주려면 <code>open</code> 속성을 추가하세요. JavaScript가 필요 없는 기능이라 터미널에서도 눌러서 여닫을 수 있습니다.</p>
+<h2 id="details">Collapsible section</h2>
+<p>Use <code>details</code> and <code>summary</code>. Add <code>open</code> to start expanded. Clicking also works in a terminal.</p>
 <example>
   <details open>
-    <summary>펼친 항목</summary>
-    <p>내용입니다.</p>
+    <summary>Expanded</summary>
+    <p>Content</p>
   </details>
   <details>
-    <summary>접은 항목</summary>
-    <p>내용입니다.</p>
+    <summary>Collapsed</summary>
+    <p>Content</p>
   </details>
 </example>

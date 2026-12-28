@@ -1,38 +1,36 @@
-# 기여 안내
+# Contributing
 
-`main` 브랜치에는 직접 푸시할 수 없습니다. 작은 수정이라도 PR을 올려 주세요. PR이 병합되면 GitHub Pages의 문서도 자동으로 갱신됩니다.
+All changes go through a pull request; you cannot push to `main` directly. Merging a pull request updates the documentation on GitHub Pages.
 
-## 구조
+## Structure
 
-화면을 만드는 과정은 세 단계입니다. HTML을 읽고 칸 단위로 배치를 계산하고 그 결과를 웹이나 터미널에 출력합니다.
-
-| 경로 | 내용 |
+| Path | Contents |
 | --- | --- |
-| `src/cells.js` | 문자별 폭을 세고 줄을 나눈다 |
-| `src/style.js` | 클래스 이름을 배치 값으로 바꾼다 |
-| `src/inline.js` | 문장에 포함된 링크, 강조, 입력 요소를 처리한다 |
-| `src/layout.js` | 상자의 위치와 크기를 계산한다. DOM은 읽기만 한다 |
-| `src/web.js` | 계산 결과를 Shadow DOM으로 출력한다 |
-| `src/term/` | 같은 결과를 터미널에 출력하는 `tui` 명령 |
-| `tui.css` | 색, 폰트, 상태별 모양. 터미널의 색도 여기서 가져온다 |
-| `tui.js` | 빌드 결과물. 직접 고치지 않고 `src/`를 수정한다 |
-| `docs/` | 문서 사이트의 메뉴와 본문 |
-| `examples/blog/` | 블로그 예제 |
+| `src/cells.js` | Counts cells and wraps lines |
+| `src/style.js` | Turns class names into layout values |
+| `src/inline.js` | Handles elements inside a line of text |
+| `src/layout.js` | Computes the position and size of boxes. Reads the DOM but does not draw |
+| `src/web.js` | Draws the result in a Shadow DOM |
+| `src/term/` | The `tui` command, which draws the same result in a terminal |
+| `tui.css` | Colors, fonts and states. The terminal reads its colors from here |
+| `tui.js` | Generated from `src/`. Do not edit |
+| `docs/` | Menu and content of the documentation |
+| `examples/blog/` | Blog example |
 
-웹과 터미널의 모양이 달라지지 않게 하려면 배치 규칙을 한 곳에서 관리해야 합니다. 위치나 크기에 관한 수정은 출력 코드 대신 `src/layout.js`에 반영합니다.
+Keep layout rules in `src/layout.js` so that the web and the terminal always match.
 
-## 작업 순서
+## Workflow
 
-1. 새 브랜치에서 `bun install`로 의존성을 설치합니다.
-2. `src/`를 수정했다면 `bun run build`를 실행하고 갱신된 `tui.js`도 커밋에 포함합니다. 두 내용이 다르면 CI가 실패합니다.
-3. 사용법이 달라지는 변경이라면 `docs/pages/`에서 관련 문서를 찾아 함께 수정합니다.
-4. `bun run docs`로 문서를 만든 뒤 `_site/index.html`을 두 번 열어 봅니다. 한 번은 웹 브라우저로, 한 번은 `bun run tui _site/index.html`로 확인합니다.
-5. 변경한 이유와 내용, 시험한 브라우저와 터미널을 PR 설명에 밝힙니다.
+1. Create a branch and run `bun install`.
+2. If you change `src/`, run `bun run build` and commit the updated `tui.js`. CI fails if the two do not match.
+3. If a class or its behavior changes, update the page in `docs/pages/`.
+4. Run `bun run docs`. Open `_site/index.html` in a web browser, then with `bun run tui _site/index.html`.
+5. In the pull request, say what changed, why, and which browsers and terminals you tested.
 
-블로그 예제의 정적 페이지를 갱신하는 명령은 `bun run blog`입니다. macOS에서 실행해야 하며 원래 블로그에서 글을 가져오기 때문에 인터넷에 연결되어 있어야 합니다.
+To update the static pages of the blog example, run `bun run blog` on macOS. It reads posts from the original blog, so it needs an internet connection.
 
-## 배포
+## Release
 
-1. `package.json`의 버전을 올리고 `README.md`에 있는 CDN 주소도 같은 버전으로 맞춥니다. 이어서 `bun run build`를 실행합니다.
-2. 여기까지의 변경을 PR로 병합합니다.
-3. GitHub에서 `v0.1.0`과 같은 형식의 태그로 릴리스를 만듭니다. CDN이 이 태그를 기준으로 파일을 제공하므로 형식을 지켜야 합니다.
+1. Update the version in `package.json` and in the CDN URLs in `README.md`, then run `bun run build`.
+2. Merge the change through a pull request.
+3. Create a GitHub release with a tag such as `v0.1.1`. The CDN serves files by this tag.

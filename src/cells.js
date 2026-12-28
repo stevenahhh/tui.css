@@ -1,9 +1,9 @@
-/* 칸 수 계산과 줄바꿈.
-   조각(segment): { t: 글자, c: 클래스, css, src: 누르면 반응할 원본 요소, nb: 나누지 않음, field: 입력 요소 } */
+/* Cell counting and line wrapping.
+   Segment: { t: text, c: class, css, src: original element that reacts to clicks, nb: do not break, field: form element } */
 const WIDE = /\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\u303e\u3041-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/u
-/* Nerd Font 아이콘은 그림이 2칸 크기다. 파워라인 기호(U+E0A0-E0D7)는 1칸을 쓴다 */
+/* Nerd Font icons are drawn 2 cells wide. Powerline symbols (U+E0A0-E0D7) take 1 cell */
 export const ICON = /[\ue000-\ue09f\ue0d8-\uf8ff\u{f0000}-\u{f2fff}]/u
-/* 폰트가 달라도 칸 폭이 어긋나지 않는 글자 */
+/* Characters that keep their cell width in any font */
 export const SAFE = /[\x20-\x7e\u3131-\u318e\uac00-\ud7a3\u2500-\u259f\ue0a0-\ue0d7]/
 
 const segmenter = new Intl.Segmenter()
@@ -13,7 +13,7 @@ export const width = s => glyphs(s).reduce((n, g) => n + gw(g), 0)
 export const rowWidth = row => row.reduce((n, s) => n + width(s.t), 0)
 export const natural = segs => Math.max(0, ...wrap(segs, Infinity).map(rowWidth))
 
-/* 단어 단위로 줄을 나누고, 한 줄보다 긴 단어는 글자 단위로 나눈다 */
+/* Breaks between words, and between characters when a word is longer than the line */
 export function wrap(segs, max) {
   const rows = [[]]
   let used = 0, word = [], wordW = 0, space = null
@@ -47,7 +47,7 @@ export function wrap(segs, max) {
   return rows
 }
 
-/* 공백을 보존하면서 칸 수로만 나눈다 */
+/* Breaks by cell count only and keeps spaces */
 export function hardWrap(line, max) {
   const out = ['']
   let n = 0

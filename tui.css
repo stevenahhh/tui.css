@@ -1,4 +1,4 @@
-/* tui.css: 색, 폰트, 상태만 정한다. 배치와 테두리는 tui.js가 글자로 그린다. */
+/* tui.css sets colors, fonts and states. tui.js draws layout and borders with text. */
 
 @font-face { font-family: "TUI"; src: url("fonts/tui-regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
 @font-face { font-family: "TUI"; src: url("fonts/tui-bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
@@ -7,7 +7,7 @@
   color-scheme: dark;
   --tui-bg: #0f0f0f; --tui-fg: #d1d1d1; --tui-hi: #ffffff; --tui-dim: #8f8f8f; --tui-line: #5c5c5c; --tui-sel: #2a2a2a;
   --tui-accent: #e6b566; --tui-link: #7fb4ca; --tui-code: #9cc070; --tui-ok: #9cc070; --tui-warn: #e6b566; --tui-err: #ec7f77;
-  --tui-font: 16px; /* 짝수로 정하면 한 칸의 폭이 정수 픽셀이 된다 */
+  --tui-font: 16px; /* an even size makes a cell a whole number of pixels wide */
   --tui-row: 20px;
 }
 :root[data-theme="light"] {
@@ -17,7 +17,7 @@
 }
 @media (max-width: 719px) { :root { --tui-row: 22px; } }
 
-/* 원본 HTML이 있는 자리 */
+/* Host element with the original HTML */
 .tui {
   display: block; box-sizing: border-box; margin: 0; padding: 0;
   background: var(--tui-bg); color: var(--tui-fg);
@@ -27,7 +27,7 @@
 .tui-screen { position: fixed; inset: 0; overflow: hidden; }
 @media (scripting: enabled) { .tui:not([data-tui-ready]) { visibility: hidden; } }
 
-/* 여기부터는 tui.js가 그린 화면에 적용된다 */
+/* The rules below apply to the screen drawn by tui.js */
 .tui-root { position: relative; overflow: hidden; }
 .tui-root *, .tui-root { box-sizing: border-box; }
 .tui-root ::selection { background: var(--tui-accent); color: var(--tui-bg); }

@@ -1,24 +1,22 @@
-<h2 id="prefix">접두사</h2>
-<p>화면 폭은 픽셀이 아니라 칸 수로 따집니다. 웹에서는 창에 들어가는 칸을, 터미널에서는 터미널 창의 열을 세기 때문에 같은 클래스가 두 환경에서 똑같이 작동합니다.</p>
-<classes head="접두사|최소 칸 수|기본 글자 크기의 창 폭">
-sm:|60칸|480px
-md:|90칸|720px
-lg:|130칸|1040px
+<h2 id="prefix">Prefixes</h2>
+<p>A prefixed class applies when the screen has at least that many cells. In a terminal, the width of the terminal is used.</p>
+<classes head="Prefix|Minimum cells|Window width at the default size">
+sm:|60|480px
+md:|90|720px
+lg:|130|1040px
 </classes>
-<p>아무 접두사도 없는 클래스가 기본값이 됩니다. 그 위에 <code>sm</code>, <code>md</code>, <code>lg</code>가 차례로 적용되므로 모바일 화면을 먼저 완성한 뒤 넓은 화면에서 달라지는 부분만 추가하는 편이 간단합니다.</p>
+<p>Classes without a prefix apply first, then <code>sm</code>, <code>md</code> and <code>lg</code> override them in that order. Start with the narrow layout and add classes for wider screens.</p>
 
-<h2 id="stack">좁으면 위아래, 넓으면 나란히</h2>
-<p>다음 메뉴는 평소에 한 줄을 다 차지하다가 90칸부터 24칸으로 줄어 본문 옆에 놓입니다.</p>
+<h2 id="stack">Stacked when narrow, side by side when wide</h2>
 <example>
   <div class="row gap-1">
-    <section class="panel px-1 w-full md:w-24" data-title="메뉴">왼쪽</section>
-    <section class="panel px-1 grow" data-title="본문">오른쪽</section>
+    <section class="panel px-1 w-full md:w-24" data-title="Menu">Left</section>
+    <section class="panel px-1 grow" data-title="Content">Right</section>
   </div>
 </example>
 
-<h2 id="hide">숨기고 보이기</h2>
-<p>브라우저 창의 폭을 바꿔 보면 두 문장이 서로 교체됩니다.</p>
+<h2 id="hide">Hide and show</h2>
 <example>
-  <p class="md:hidden">90칸보다 좁습니다.</p>
-  <p class="hidden md:block">90칸 이상입니다.</p>
+  <p class="md:hidden">Narrower than 90 cells.</p>
+  <p class="hidden md:block">90 cells or wider.</p>
 </example>

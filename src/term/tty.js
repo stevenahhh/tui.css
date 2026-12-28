@@ -1,7 +1,7 @@
-/* 터미널 모드와 입력 해석 */
+/* Terminal modes and input decoding */
 const ENTER = '\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[?1003h\x1b[?1006h'
 const LEAVE = '\x1b[0m\x1b[?1006l\x1b[?1003l\x1b[?7h\x1b[?25h\x1b[?1049l'
-/* 그래픽 지원, 칸 크기, 배경색을 묻는다. 마지막 질문에는 모든 터미널이 답하므로 응답이 끝났다는 신호로 쓴다 */
+/* Asks for graphics support, cell size and background color. Every terminal answers the last question, which marks the end of the replies */
 const ASK = '\x1b_Gi=4294967295,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[16t\x1b]11;?\x1b\\\x1b[c'
 
 const KEYS = { A: 'up', B: 'down', H: 'home', F: 'end', '5~': 'pageup', '6~': 'pagedown', D: 'back', C: 'forward' }

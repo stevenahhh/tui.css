@@ -1,27 +1,27 @@
-<h2 id="tokens">색 이름</h2>
-<p>색상 코드를 직접 쓰는 대신 역할에 따라 정한 이름을 사용합니다. 이름 앞에 <code>text-</code>를 쓰면 글자에, <code>border-</code>를 쓰면 테두리에 적용됩니다. 배경용 클래스는 <code>bg-sel</code>, <code>bg-accent</code> 두 가지입니다.</p>
+<h2 id="tokens">Color names</h2>
+<p>Use <code>text-</code> for text and <code>border-</code> for borders. There are two background classes, <code>bg-sel</code> and <code>bg-accent</code>.</p>
 <example>
   <p>
-    <span class="text-hi">hi 강조</span>
-    <span class="text-dim">dim 보조</span>
-    <span class="text-line">line 선</span>
-    <span class="text-accent">accent 제목</span>
-    <span class="text-link">link 링크</span>
+    <span class="text-hi">hi</span>
+    <span class="text-dim">dim</span>
+    <span class="text-line">line</span>
+    <span class="text-accent">accent</span>
+    <span class="text-link">link</span>
   </p>
   <p>
-    <span class="text-code">code 코드</span>
-    <span class="text-ok">ok 성공</span>
-    <span class="text-warn">warn 주의</span>
-    <span class="text-err">err 오류</span>
+    <span class="text-code">code</span>
+    <span class="text-ok">ok</span>
+    <span class="text-warn">warn</span>
+    <span class="text-err">err</span>
   </p>
 </example>
 
-<h2 id="switch">테마 전환</h2>
-<p>아무 설정도 하지 않으면 어두운 테마가 나옵니다. 밝은 테마로 바꾸려면 <code>html</code> 요소에 <code>data-theme</code> 속성을 추가하고 값을 <code>light</code>로 지정합니다.</p>
+<h2 id="switch">Light and dark</h2>
+<p>The default theme is dark. Set <code>data-theme</code> to <code>light</code> on the <code>html</code> element to use the light theme.</p>
 <code-block lang="html">
 <html data-theme="light">
 </code-block>
-<p>방문자의 시스템 설정에 맞추는 스크립트는 다음과 같습니다. <code>tui.css</code>보다 앞에서 실행해야 다른 테마가 잠깐 비치는 현상을 막을 수 있습니다.</p>
+<p>To follow the system setting, run this script before <code>tui.css</code> loads.</p>
 <code-block lang="html">
 <script>
   document.documentElement.dataset.theme =
@@ -29,8 +29,8 @@
 </script>
 </code-block>
 
-<h2 id="custom">색 바꾸기</h2>
-<p>모든 색은 변수로 되어 있습니다. <code>tui.css</code> 다음에 불러오는 스타일시트에서 필요한 값만 덮어쓰면 됩니다.</p>
+<h2 id="custom">Custom colors</h2>
+<p>Override the variables after loading <code>tui.css</code>.</p>
 <code-block lang="css">
 :root {
   --tui-bg: #1a1b26;
@@ -43,16 +43,16 @@
   --tui-accent: #6639ba;
 }
 </code-block>
-<classes head="변수|쓰는 곳">
---tui-bg|배경
---tui-fg|기본 글자, 스크롤 막대
---tui-hi|굵은 글자, 선택한 항목
---tui-dim|보조 글자, 패널 제목
---tui-line|테두리와 구분선
---tui-sel|버튼, 입력창, 선택한 항목의 배경
---tui-accent|제목, 마우스를 올린 항목
---tui-link|링크
---tui-code|코드
---tui-ok --tui-warn --tui-err|상태
+<classes head="Variable|Used for">
+--tui-bg|Background
+--tui-fg|Default text, scrollbar
+--tui-hi|Bold text, selected item
+--tui-dim|Secondary text, panel titles
+--tui-line|Borders and rules
+--tui-sel|Background of buttons, fields and the selected item
+--tui-accent|Headings, item under the pointer
+--tui-link|Links
+--tui-code|Code
+--tui-ok --tui-warn --tui-err|Status
 </classes>
-<p>색을 새로 고를 때는 배경과의 명암비가 4.5:1보다 낮아지지 않는지 확인하는 편이 좋습니다. 여기서 바꾼 색은 웹에만 반영되고 터미널은 기본 색을 그대로 사용합니다.</p>
+<p>Aim for a contrast ratio of at least 4.5:1 between text and background. The terminal always uses the default colors and ignores variables changed on the page.</p>
