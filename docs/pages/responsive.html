@@ -1,0 +1,22 @@
+<h2 id="prefix">접두사</h2>
+<p>클래스 앞에 접두사를 쓰면 화면이 그 칸 수 이상일 때 적용됩니다. 터미널에서는 터미널의 칸 수를 씁니다.</p>
+<classes head="접두사|최소 칸 수|기본 글자 크기의 창 폭">
+sm:|60칸|480px
+md:|90칸|720px
+lg:|130칸|1040px
+</classes>
+<p>접두사가 없는 클래스를 먼저 적용하고 <code>sm</code>, <code>md</code>, <code>lg</code> 순서로 덮어씁니다. 좁은 화면을 먼저 만들고 넓은 화면의 클래스를 추가하면 됩니다.</p>
+
+<h2 id="stack">좁으면 위아래, 넓으면 나란히</h2>
+<example>
+  <div class="row gap-1">
+    <section class="panel px-1 w-full md:w-24" data-title="메뉴">왼쪽</section>
+    <section class="panel px-1 grow" data-title="본문">오른쪽</section>
+  </div>
+</example>
+
+<h2 id="hide">숨기고 보이기</h2>
+<example>
+  <p class="md:hidden">90칸보다 좁습니다.</p>
+  <p class="hidden md:block">90칸 이상입니다.</p>
+</example>

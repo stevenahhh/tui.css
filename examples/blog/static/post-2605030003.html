@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>Windows 터미널 명령어 - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어" aria-current="">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="Windows 터미널 명령어"><header><p class="text-accent bold">Windows 터미널 명령어</p><p class="text-dim">2026-05-03</p><hr></header><p>Windows 터미널에서는 자주 쓰는 명령어만 알아도 작업 속도가 꽤 달라진다.
+아래 정도만 익혀두면 폴더 이동, 파일 정리, 상태 확인은 대부분 처리된다.</p><h2>이동/파일</h2><ul>
+<li><code>dir</code> : 현재 폴더 내용 보기</li>
+<li><code>cd 폴더명</code> : 폴더 이동</li>
+<li><code>cd ..</code> : 상위 폴더로 이동</li>
+<li><code>cd \</code> : 드라이브 최상위로 이동</li>
+<li><code>mkdir 이름</code> 또는 <code>md 이름</code> : 새 폴더 만들기</li>
+<li><code>rmdir 이름</code> 또는 <code>rd 이름</code> : 폴더 지우기</li>
+<li><code>type nul &gt; 파일명</code> : 빈 파일 만들기</li>
+<li><code>copy 원본 대상</code> : 파일 복사</li>
+<li><code>move 원본 대상</code> : 파일 이동</li>
+<li><code>ren 기존이름 새이름</code> : 이름 바꾸기</li>
+<li><code>del 파일명</code> : 파일 삭제</li>
+<li><code>type 파일명</code> : 파일 내용 바로 보기</li>
+</ul><h2>시스템</h2><ul>
+<li><code>cls</code> : 화면 지우기</li>
+<li><code>help</code> : 기본 도움말 보기</li>
+<li><code>where python</code> : 실행 파일 위치 찾기</li>
+<li><code>tree</code> : 폴더 구조 보기</li>
+<li><code>more</code> : 긴 출력 나눠서 보기</li>
+<li><code>find "문자열" 파일명</code> : 텍스트 찾기</li>
+<li><code>exit</code> : 터미널 종료</li>
+</ul><h2>네트워크/프로세스</h2><ul>
+<li><code>ping google.com</code> : 네트워크 응답 확인</li>
+<li><code>tasklist</code> : 실행 중인 프로세스 보기</li>
+<li><code>taskkill /IM notepad.exe /F</code> : 프로세스 종료</li>
+</ul><p>공백이 있는 경로는 따옴표로 묶는 게 안전하다.
+그리고 <code>ls</code>, <code>pwd</code>, <code>rm</code> 같은 건 CMD보다 PowerShell 쪽에 더 가깝다.</p></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2605030003">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>

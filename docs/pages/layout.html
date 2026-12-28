@@ -1,0 +1,27 @@
+<h2 id="block">위아래로 쌓기</h2>
+<p>기본 배치입니다. 자식 사이를 띄우려면 부모에 <code>gap-N</code>을 쓰고, 글처럼 한 줄씩 띄우려면 <code>prose</code>를 씁니다.</p>
+
+<h2 id="row">가로로 나란히</h2>
+<classes head="클래스|동작">
+row|자식을 가로로 놓기
+gap-N|자식 사이 간격, row에서는 칸이고 그 밖에는 줄
+grow|남은 자리 채우기, 여러 개면 똑같이 나눔
+grow-0|grow 취소
+ml-auto|오른쪽 끝으로 밀기
+</classes>
+<example>
+  <div class="row gap-1">
+    <div class="panel w-12">고정</div>
+    <div class="panel grow">나머지</div>
+    <div class="panel grow">나머지</div>
+  </div>
+</example>
+<p>한 줄에 놓인 패널은 가장 높은 패널에 높이를 맞춥니다. 폭이 모자라면 다음 줄로 넘어갑니다.</p>
+
+<h2 id="display">보이기와 숨기기</h2>
+<classes head="클래스|동작">
+hidden|숨기기
+block|hidden 취소, 위아래로 쌓기
+row|hidden 취소, 가로로 놓기
+</classes>
+<p>HTML의 <code>hidden</code> 속성도 작동합니다. 배치는 <code>display: none</code>과 같아서 자리를 차지하지 않습니다.</p>

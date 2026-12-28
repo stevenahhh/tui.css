@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>OpenCode 설치방법 - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법" aria-current="">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="OpenCode 설치방법"><header><p class="text-accent bold">OpenCode 설치방법</p><p class="text-dim">2026-05-03</p><hr></header><p>OpenCode는 터미널에서 쓰는 오픈소스 AI 코딩 에이전트다.
+Windows에서는 공식 다운로드나 패키지 매니저 설치 중 하나로 시작하면 된다.</p><h2>설치 전</h2><p>가장 덜 헷갈리는 쪽은 공식 사이트에서 Windows 설치 파일을 받는 방식이다.
+터미널 설치를 선호하면 <code>npm</code>, <code>scoop</code>, <code>choco</code> 같은 경로도 많이 쓴다.</p><h2>설치</h2><p>공식 사이트 다운로드 방식은 설치 파일을 받고 일반 프로그램처럼 진행하면 된다.
+터미널에서 바로 설치하려면 아래처럼 간단히 갈 수 있다.</p><pre><code class="language-powershell">npm i -g opencode-ai
+</code></pre><p>또는 Windows 패키지 매니저를 쓰는 경우 아래처럼 진행할 수 있다.</p><pre><code class="language-powershell">scoop install opencode
+choco install opencode
+</code></pre><h2>처음 실행</h2><p>설치가 끝났으면 프로젝트 폴더에서 실행한다.</p><pre><code class="language-powershell">opencode
+</code></pre><p>필요하면 초기 설정을 진행하고, 글들에서는 <code>/init</code>으로 시작 흐름을 잡는 예시도 같이 다뤘다.
+API 키 연동이 필요한 경우도 있으니 실행 직후 안내를 같이 보는 편이 낫다.</p><h2>확인</h2><pre><code class="language-powershell">opencode --version
+</code></pre><ul>
+<li>명령어가 안 잡히면 새 터미널을 열고 <code>Path</code> 반영 여부를 먼저 본다.</li>
+<li>설치 방식이 여러 개라 헷갈리면 하나만 골라서 끝까지 가는 쪽이 덜 꼬인다.</li>
+</ul></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2605030002">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>

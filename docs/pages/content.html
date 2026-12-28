@@ -1,0 +1,21 @@
+<h2 id="prose">prose</h2>
+<p><code>prose</code>는 자식 사이를 1줄씩 띄웁니다. 마크다운에서 변환한 HTML을 그대로 넣기에 좋습니다.</p>
+<example>
+  <article class="prose">
+    <h3>작은 제목</h3>
+    <p>본문에 <a href="#prose">링크</a>와 <code>코드</code>를 씁니다.</p>
+    <ul><li>목록</li><li>목록<ul><li>안쪽 목록</li></ul></li></ul>
+    <ol><li>순서가 있는 목록</li><li>둘째</li></ol>
+    <blockquote>인용문</blockquote>
+    <hr>
+  </article>
+</example>
+
+<h2 id="heading">제목</h2>
+<p><code>h1</code>부터 <code>h6</code>은 앞의 <code>#</code> 개수로 단계를 구분합니다. 글자 크기는 모두 같습니다.</p>
+
+<h2 id="code">코드 블록</h2>
+<p><code>pre</code>는 테두리가 있는 상자로 그립니다. 안쪽 <code>code</code>에 <code>language-js</code>처럼 언어를 쓰면 제목으로 나옵니다. 문법 강조는 하지 않습니다.</p>
+<code-block lang="html">
+<pre><code class="language-js">const a = 1</code></pre>
+</code-block>

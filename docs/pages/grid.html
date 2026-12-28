@@ -1,0 +1,38 @@
+<h2 id="unit">단위</h2>
+<p>화면은 같은 크기의 칸으로 나뉩니다. 클래스에 쓰는 숫자는 가로에서는 칸 수, 세로에서는 줄 수입니다. <code>px-2</code>는 좌우 2칸이고 <code>py-1</code>은 위아래 1줄입니다.</p>
+<classes head="항목|기본 크기">
+1칸|폭 8px
+1줄|높이 20px, 창 폭이 720px보다 좁으면 22px
+</classes>
+<p>Tailwind처럼 정해진 단계가 있는 것이 아니라서 어떤 자연수든 쓸 수 있습니다. 소수와 음수는 지원하지 않습니다.</p>
+
+<h2 id="width">글자 폭</h2>
+<classes head="글자|차지하는 칸">
+영문, 숫자, 기호, 테두리|1칸
+한글, 한자, 가나, 이모지|2칸
+Nerd Font 아이콘|2칸
+파워라인 기호 U+E0A0부터 U+E0D7|1칸
+</classes>
+<example>
+  <pre>
+abcdefgh
+가나다라
+&#xf015; 홈
+  </pre>
+</example>
+
+<h2 id="wrap">줄바꿈</h2>
+<p>칸 수를 계산해서 단어 사이에서 줄을 바꿉니다. 한 줄보다 긴 단어는 글자 단위로 나눕니다. 코드 블록은 공백을 보존하고 칸 수로만 나눕니다.</p>
+<example>
+  <div class="panel px-1 w-24">한글과 English가 섞인 문장을 좁은 자리에 넣었습니다.</div>
+</example>
+
+<h2 id="font-size">글자 크기 바꾸기</h2>
+<p>글자 크기는 한 페이지에서 하나입니다. 짝수로 정해야 한 칸의 폭이 정수 픽셀이 됩니다.</p>
+<code-block lang="css">
+:root {
+  --tui-font: 18px; /* 한 칸의 폭은 9px */
+  --tui-row: 24px;
+}
+</code-block>
+<p>720px보다 좁은 화면에서는 <code>--tui-row</code>를 22px로 바꾸는 규칙이 있습니다. 이 값도 바꾸려면 같은 <code>@media (max-width: 719px)</code> 안에서 다시 정합니다.</p>

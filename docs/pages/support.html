@@ -1,0 +1,40 @@
+<h2 id="browsers">웹 브라우저</h2>
+<classes head="브라우저|상태">
+Safari 계열(WebKit)|모든 문서와 블로그 예제를 확인함
+Chrome 계열|주요 화면을 확인함
+Firefox|확인하지 않음
+</classes>
+<p><code>Intl.Segmenter</code>가 필요합니다. JavaScript를 끄면 글자 화면 대신 원본 HTML이 기본 모양으로 나옵니다.</p>
+
+<h2 id="terminals">터미널</h2>
+<classes head="터미널|상태">
+Ghostty|이미지까지 확인함
+xterm.js|클릭, 스크롤, 이미지를 확인함
+그 밖의 터미널|마우스 입력(SGR 1006)을 지원하면 작동할 것으로 예상함
+</classes>
+<p>macOS에서 확인했습니다. tmux와 SSH 접속은 확인하지 않았습니다.</p>
+
+<h2 id="limits">아직 지원하지 않는 기능</h2>
+<ul>
+  <li>터미널에서 입력창에 글자를 쓰거나 폼을 제출하는 기능</li>
+  <li>터미널에서 페이지의 JavaScript 실행과 로그인</li>
+  <li>표의 <code>colspan</code>과 <code>rowspan</code></li>
+  <li>소수와 음수 단위, Tailwind의 <code>w-[37px]</code> 같은 임의 값</li>
+  <li><code>label</code>을 클릭해서 입력창으로 이동하는 기능</li>
+</ul>
+
+<h2 id="a11y">접근성</h2>
+<p>링크, 버튼, 입력창은 실제 HTML 요소로 그리므로 Tab으로 이동하고 Enter로 누를 수 있습니다. 세로 테두리와 스크롤 막대는 화면 낭독기가 건너뛰지만 가로 테두리와 표의 선은 읽힐 수 있습니다. 화면 낭독기로 직접 확인하지는 않았습니다.</p>
+
+<h2 id="trouble">문제 해결</h2>
+<h3>화면이 비어 있습니다</h3>
+<p><code>tui.js</code>가 <code>tui.css</code>를 읽지 못한 경우입니다. 두 파일이 같은 폴더에 있는지 개발자 도구의 네트워크 탭에서 확인합니다.</p>
+<h3>칸이 어긋납니다</h3>
+<p>폰트를 읽지 못했거나 <code>--tui-font</code>가 홀수인 경우입니다. 다른 주소의 폰트를 쓰면 서버가 CORS를 허용해야 합니다.</p>
+<h3>scroll이 작동하지 않습니다</h3>
+<p>높이가 정해지지 않은 경우입니다. <code>h-N</code>을 쓰거나 <code>tui-screen</code> 안에서 <code>grow</code>를 씁니다.</p>
+<h3>터미널에서 내용이 나오지 않습니다</h3>
+<p>JavaScript로 만드는 페이지입니다. <a href="static.html">터미널용 페이지</a>를 준비합니다.</p>
+
+<h2 id="report">문제 알리기</h2>
+<p><a href="{{repo}}/issues">GitHub 이슈</a>에 사용한 HTML과 브라우저 또는 터미널 이름을 함께 남겨 주세요. 코드를 고치려면 <a href="{{repo}}/blob/main/CONTRIBUTING.md">기여 안내</a>를 읽어 주세요.</p>

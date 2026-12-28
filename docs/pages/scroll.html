@@ -1,0 +1,23 @@
+<h2 id="basic">기본</h2>
+<p>높이가 정해진 요소에 <code>scroll</code>을 씁니다. <code>panel</code>과 함께 쓰면 오른쪽 테두리에 스크롤 막대가 나옵니다.</p>
+<example>
+  <ol class="panel scroll h-6 px-1" data-title="기록">
+    <li>서버 시작</li><li>설정 읽기</li><li>데이터베이스 연결</li><li>작업 대기</li>
+    <li>요청 1</li><li>요청 2</li><li>요청 3</li><li>종료</li>
+  </ol>
+</example>
+
+<h2 id="height">높이를 정하는 방법</h2>
+<ul>
+  <li><code>h-N</code>으로 줄 수를 정합니다.</li>
+  <li><code>tui-screen</code> 안에서 <code>grow</code>로 남은 높이를 채웁니다.</li>
+</ul>
+<p>높이가 정해지지 않으면 <code>scroll</code>은 아무 일도 하지 않고 내용이 모두 나옵니다.</p>
+
+<h2 id="position">위치 읽기와 바꾸기</h2>
+<p>원본 요소의 <code>scrollTop</code> 대신 <code>TUI.scrollTop</code>을 씁니다. 단위는 줄입니다.</p>
+<code-block lang="js">
+const log = document.querySelector('#log')
+TUI.scrollTop(log)      // 현재 위치
+TUI.scrollTop(log, 0)   // 맨 위로
+</code-block>

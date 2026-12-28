@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>VSCode에서 GCC 이용하기 - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기" aria-current="">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="VSCode에서 GCC 이용하기"><header><p class="text-accent bold">VSCode에서 GCC 이용하기</p><p>진짜 간단함 ㄹㅇ</p><p class="text-dim">2024-05-26</p><hr></header><h2>전제</h2><ul>
+<li><strong>이 글을 먼저 읽고 시도 바란다.</strong></li>
+<li>일단 <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">VS Code</a>가 필요하지 않겠는가?  </li>
+<li>그리고 Extension(확장/플러그인) 중 <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools" target="_blank" rel="noopener">C/C++ extension for VS Code</a>이 필요하다. 설치 해주자.  </li>
+<li>곧 설치 할 64비트 Windows 8.1 이상을 요구한다. 글쓴이 피셜 8.1 이하는 없으리라고 본다. </li>
+<li>F**k it, We ball.</li>
+</ul><h2>MinGW-w64 Toolchain 설치</h2><p><a href="https://www.msys2.org/" target="_blank" rel="noopener">MSYS2</a>를 통한 MinGW-w64를 설치하도록 하자.</p><ol>
+<li><p><a href="https://github.com/msys2/msys2-installer/releases/download/2024-01-13/msys2-x86_64-20240113.exe" target="_blank" rel="noopener">이 곳</a>에서 다운로드 한다.</p>
+</li>
+<li><p>보통 <code>C:\msys2</code> 아래에 설치 되는데, <strong>다른 경로가 필요하다면 기억하자.</strong></p>
+</li>
+<li><p>까먹고 스크린 샷을 안 했다. <strong>바로 실행하도록 Run MSYS2 체크해주자.</strong></p>
+</li>
+<li><p>터미널 창이 열릴 것이다. 다음과 같은 명령어를 입력하자. 붙여넣기는 <code>Shift</code> + <code>Insert</code>이다.</p>
+<ul>
+<li><code>pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain</code></li>
+</ul>
+</li>
+<li><p><a href="https://stevenahhh.github.io/assets/images/240526/image.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/240526/image.png" alt="alt text"></a> 그리고 <code>Enter</code> 누른다.</p>
+</li>
+<li><p><a href="https://stevenahhh.github.io/assets/images/240526/image2.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/240526/image2.png" alt="alt text"></a> 다음 Y 후 Enter 누르면 된다. 알아서 설치 할 것이다.</p>
+</li>
+<li><p>환경 변수를 설정하자.</p>
+<ol>
+<li><code>Win</code> + <code>R</code> 하여 나타난 실행 창에 <code>sysdm.cpl</code> 그리고 <code>Enter</code></li>
+<li><strong>고급</strong> 탭 - 아래의 <strong>환경 변수</strong></li>
+<li>사용자 환경 변수? 아무튼 <strong>위쪽 상자</strong>에서 <strong><code>Path</code>를 누르고 수정 - 새로 만들기 후 리스트에 텍스트를 쓸 수 있는 공간이 나오면 <code>C:\msys64\ucrt64\bin</code> 입력 후 확인 버튼 광클해서 나오면 된다.</strong></li>
+</ol>
+</li>
+<li><p><code>cmd</code> 내지 <code>터미널</code><sup>Terminal</sup>을 열어서 다음 명령어들을 입력한다</p>
+<pre><code class="language-text">gcc --version
+g++ --version
+gdb --version
+</code></pre>
+</li>
+</ol><h2>잘 보인다면 당신은 성공 (1따봉)</h2><p><a href="https://stevenahhh.github.io/assets/images/240526/image3.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/240526/image3.png" alt="alt text"></a></p><p>상단에 코드를 실행할 수 있는 버튼이 있다는 것은 모두가 안다.<br>이 버튼에 마우스를 올려서 <em>Run C/C++ File</em>이라고 Tooltip이 뜬다면 바로 눌러도 좋다!  </p><p>하지만 안 뜬다면 옆의 화살표를 눌러 사진처럼 실행해주면 되고,<br>실행하면 상단에 뭔가 뜰 텐데 그냥 첫 번째 항목을 누르고 바로 실행되지 않는다면 실행 버튼을 한 번 더 눌러보길 바란다.</p><hr><h2>sources, footnotes</h2><p>Source: <a href="https://code.visualstudio.com/docs/cpp/config-mingw#_installing-the-mingww64-toolchain" target="_blank" rel="noopener">https://code.visualstudio.com/docs/cpp/config-mingw#_installing-the-mingww64-toolchain</a></p></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2405260001">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>Two ASCII sketches - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches" aria-current="">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="Two ASCII sketches"><header><p class="text-accent bold">Two ASCII sketches</p><p>a field you can stir, and a title card</p><p class="text-dim">2026-11-14</p><hr></header><p>I wanted a monochrome gradient made of nothing but text, one that moves when you push it around.
+Move your mouse over the block below, or drag a finger across it. Scribble fast.</p><div class="panel wide max-w-122" data-title="Monochrome ASCII pattern that flows and follows the pointer"><iframe src="https://stevenahhh.github.io/assets/ascii_art/flow.html" title="Monochrome ASCII pattern that flows and follows the pointer"></iframe></div><p>It's a single <code>&lt;pre&gt;</code> element. No canvas, no WebGL, and you could copy the frame as text if selection weren't turned off.
+The second sketch is further down: a square film still drawn in the same characters, fading to black under a bold title.</p><h2>Which character is how bright</h2><p>Every ASCII renderer needs a ramp, a list of characters ordered from empty to dense.
+The one everybody copies is <code>" .:-=+*#%@"</code>. It works, but how dense each character really is depends on the font, so I measured mine.
+The site already ships Cascadia Code, so each glyph gets drawn to a small canvas and its alpha summed up:</p><pre><code class="language-js">for (const char of chars) {
+  context.clearRect(0, 0, canvas.width, canvas.height)
+  context.fillText(char, 0, GLYPH_SIZE)
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
+  let ink = 0
+  for (let index = 3; index &lt; data.length; index += 4) ink += data[index]
+  glyphs.push({ char, ink })
+}
+</code></pre><p>My first version measured all 94 printable characters and used every one of them.
+The tones were accurate and it looked terrible. The bright areas filled up with runs like <code>BgBgQ&amp;NRg8Dg</code>, and my eye kept trying to read them as words instead of seeing a shade of gray.
+So I cut the candidates down to 23 symbols, no letters and no digits:</p><pre><code class="language-js">export const SYMBOLS = '.:-~+=&lt;&gt;*/\\|(){}[]#%&amp;$@'
+</code></pre><p>I also left out the characters that sit high or low in their cell, like <code>`</code>, <code>'</code>, <code>^</code> and <code>_</code>. Mixed into a dark area they make the rows look like they're jittering up and down.</p><p>Sorted by measured ink and scaled so <code>@</code> is 1, the ramp comes out like this:</p><pre><code class="language-text">.  0.08   :  0.16   -  0.21   ~  0.29   +  0.41   &lt;  0.41   =  0.42   &gt;  0.42
+/  0.44   \  0.44   *  0.45   |  0.47   (  0.53   )  0.53   {  0.57   }  0.57
+[  0.60   ]  0.60   %  0.79   #  0.80   &amp;  0.86   $  0.89   @  1.00
+</code></pre><p>It is not an even staircase. Eight characters crowd between 0.41 and 0.47, and nothing at all sits between <code>]</code> at 0.60 and <code>%</code> at 0.79.
+A ramp of ten characters picked by eye hides that. Here I build a 256-entry table that maps each brightness to the character with the closest ink, and deal with the holes by dithering, which comes up again in the second sketch.</p><p>One more number from the same measurement: even <code>@</code> only inks about a third of its cell. White text on black never gets brighter than a mid gray, so the whole picture lives in the bottom third of the range. I left it that way. It's why the thing looks soft instead of harsh.</p><p>If you care more about faithful tones than about texture, ignore this section and use the whole character set. Letters fill the gaps in the ramp nicely.</p><h2>Cells that are exactly one by two</h2><p>Cascadia Code's glyphs advance 0.586em. I set the line height to twice the advance, so every character cell is exactly one unit wide and two units tall.
+That makes the grid math easy, and it matters for the fluid part below, because a simulation that assumes square cells would stretch every swirl vertically.</p><p>The grid is sized from the container. At the 960px width of this post it comes to 122 columns by 35 rows.</p><h2>Making it flow</h2><p>The pattern is a few sine waves that bend each other. It's about as cheap as a moving gradient gets:</p><pre><code class="language-js">let x = (col + 0.5 - ox[index]) * frequency
+let y = (row * 2 + 1 - oy[index]) * frequency
+x += 0.9 * Math.sin(y * 1.7 + t * 0.31)
+y += 0.9 * Math.sin(x * 1.3 - t * 0.27)
+x += 0.6 * Math.sin(y * 2.3 - t * 0.19 + 1.7)
+y += 0.6 * Math.sin(x * 2.9 + t * 0.23 + 0.6)
+const wave = 0.5 + 0.5 * Math.sin(x + y * 0.8 + t * 0.15)
+</code></pre><p>The part that reacts to you is <code>ox</code> and <code>oy</code> in the first two lines.
+Every cell carries an offset that says "don't sample the pattern here, sample it over there". With all offsets at zero you see the plain pattern. Push the offsets around and the pattern smears, the way wet paint does.</p><p>What pushes them is a small fluid simulation on the same grid, one velocity per character.
+It's the method from Jos Stam's stable fluids paper, cut down to three steps per frame:</p><ol>
+<li>The pointer drags the velocity of nearby cells toward its own velocity, with a soft falloff.</li>
+<li>The velocity field carries itself along, and then gets corrected so that nothing piles up or thins out. This correction is what makes the fluid curl around the sides of your stroke instead of just sliding forward.</li>
+<li>The offsets ride along with the velocity and pick up whatever distance the fluid moved this frame.</li>
+</ol><p>Step 2 is where the one-by-two cells show up. The correction solves for a pressure field with 20 rounds of averaging neighbors, and the vertical neighbors are twice as far away as the horizontal ones, so they count for a quarter as much:</p><pre><code class="language-js">pressureNext[row * cols + col] =
+  (pressure[row * cols + left] +
+    pressure[row * cols + right] +
+    0.25 * (pressure[up * cols + col] + pressure[down * cols + col]) -
+    divergence[row * cols + col]) /
+  2.5
+</code></pre><p>Both fields decay. Velocity dies off at 1.4 per second, so a stroke stops pushing about a second after you lift off.
+The offsets decay at 0.45 per second, which is much slower, so the smear you made hangs around for a few seconds while the pattern slowly pulls itself back into shape.
+I also add a little brightness wherever the fluid is moving fast. That's the pale streak that follows the pointer.</p><p>Drawing a frame is the dull part. The tone of each cell is looked up in the table, the bytes go into a <code>Uint8Array</code> with a newline at the end of each row, and the whole thing lands in the page with one assignment:</p><pre><code class="language-js">screen.textContent = decoder.decode(bytes)
+</code></pre><p>Before the lookup each cell gets a small fixed nudge from a 4x4 Bayer matrix, so a smooth slope crosses from one character to the next through a checkered band instead of along a hard line.</p><p>On touch screens the block has <code>touch-action: none</code>, so a finger on it draws instead of scrolling the page. On a phone the block is short enough that there's room to scroll around it. I wouldn't do this to anything taller than the screen.</p><h2>A card with a title</h2><p>The second sketch is a still image: a frame from Chungking Express in a square, going black toward the bottom, with a title on top.
+You can select this one and copy it.</p><div class="panel" data-title="A still from Chungking Express drawn in ASCII characters, with a title"><iframe src="https://stevenahhh.github.io/assets/ascii_art/card.html" title="A still from Chungking Express drawn in ASCII characters, with a title"></iframe></div><p>The conversion is the usual one. Crop a square out of the photo, shrink it so each character cell covers a 4 by 8 block of pixels, and average the brightness of each block.
+Then stretch the contrast between the 2nd and 98th percentile, so a few very dark or very bright cells don't flatten everything else.</p><p>The black gradient isn't a CSS overlay. It's part of the picture: each row's brightness is multiplied by a factor that falls from 1 to 0 between 46% and 72% of the height, and a darker cell just gets a thinner character until it gets a space.</p><pre><code class="language-js">const fade = 1 - smoothstep(FADE_START, FADE_END, (row + 0.5) / rows)
+</code></pre><p>The holes in the ramp matter more here than in the flow sketch, because a face has a lot of mid tones and they all want the characters that don't exist.
+So the card uses Floyd-Steinberg error diffusion against the measured ink values. Each cell picks its closest character, and whatever brightness it got wrong is handed to the neighbors that haven't been drawn yet:</p><pre><code class="language-js">const error = wanted - inks[tone]
+if (ahead &gt;= 0 &amp;&amp; ahead &lt; cols) luma[index + direction] += error * (7 / 16)
+</code></pre><p>It runs left to right on even rows and right to left on odd ones, which keeps the errors from marching off in one diagonal direction.</p><p>The title is ordinary HTML laid over the grid, Pretendard at weight 800, sized in container units so it scales with the square.</p><h3>Two things that went wrong</h3><p>My first pick for the photo was the woman in the blonde wig, and it didn't work at all.
+The still is dark, so after the conversion nearly everything landed on <code>~</code> and <code>-</code>. Her face is also in the vertical middle of the frame, which is exactly where the fade starts. I got a bright wig and nothing under it.
+The still I ended up with, the woman in sunglasses on the escalator, is shot in daylight and her face is in the upper half. For this layout that mattered more than which photo I liked best.</p><p>The other one was a bug. The first render of the card came out 610px wide inside a 648px box, with a black strip down the right side.
+The script measures the width of a character before it lays out the grid, and on that first pass Cascadia Code hadn't been applied yet. It measured the fallback font at 6.07px per character, and the real font is 5.75px.
+I had been waiting on <code>document.fonts.load()</code>, which wasn't enough. Now the script creates the <code>FontFace</code> itself and adds it to the document before measuring anything:</p><pre><code class="language-js">const face = new FontFace('Cascadia Code', 'url(/assets/fonts/CascadiaCode.woff2)', { weight: '200 700' })
+document.fonts.add(await face.load())
+</code></pre><p>The code for both sketches is in <a href="https://github.com/stevenahhh/stevenahhh.github.io/tree/main/assets/ascii_art" target="_blank" rel="noopener"><code>/assets/ascii_art/</code></a>. It's six small files and no dependencies.</p></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2611140001">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>
