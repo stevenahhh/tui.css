@@ -1,7 +1,8 @@
 <h2 id="block">위아래로 쌓기</h2>
-<p>기본 배치입니다. 자식 사이를 띄우려면 부모에 <code>gap-N</code>을 쓰고, 글처럼 한 줄씩 띄우려면 <code>prose</code>를 씁니다.</p>
+<p>별도의 클래스가 없으면 자식은 위에서 아래로 놓입니다. 간격은 부모에서 조절합니다. 원하는 줄 수가 있으면 <code>gap-N</code>을, 글을 읽기 좋게 한 줄씩 띄우려면 <code>prose</code>를 지정합니다.</p>
 
 <h2 id="row">가로로 나란히</h2>
+<p>메뉴와 본문처럼 옆으로 놓을 요소는 <code>row</code>로 묶습니다.</p>
 <classes head="클래스|동작">
 row|자식을 가로로 놓기
 gap-N|자식 사이 간격, row에서는 칸이고 그 밖에는 줄
@@ -16,12 +17,13 @@ ml-auto|오른쪽 끝으로 밀기
     <div class="panel grow">나머지</div>
   </div>
 </example>
-<p>한 줄에 놓인 패널은 가장 높은 패널에 높이를 맞춥니다. 폭이 모자라면 다음 줄로 넘어갑니다.</p>
+<p>자리가 부족한 요소는 잘리지 않고 아래로 내려갑니다. 같은 줄에 있는 패널끼리는 가장 큰 높이로 통일되므로 아래쪽 테두리를 맞추려고 값을 계산할 필요가 없습니다.</p>
 
 <h2 id="display">보이기와 숨기기</h2>
+<p>화면 폭에 따라 요소를 감추거나 다시 꺼낼 때 사용합니다.</p>
 <classes head="클래스|동작">
 hidden|숨기기
 block|hidden 취소, 위아래로 쌓기
 row|hidden 취소, 가로로 놓기
 </classes>
-<p>HTML의 <code>hidden</code> 속성도 작동합니다. 배치는 <code>display: none</code>과 같아서 자리를 차지하지 않습니다.</p>
+<p>숨긴 요소는 <code>display: none</code>을 쓴 것처럼 공간까지 사라집니다. 스크립트로 제어한다면 HTML의 <code>hidden</code> 속성을 바꿔도 결과가 같습니다.</p>

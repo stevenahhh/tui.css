@@ -1,5 +1,5 @@
 <h2 id="prose">prose</h2>
-<p><code>prose</code>는 자식 사이를 1줄씩 띄웁니다. 마크다운에서 변환한 HTML을 그대로 넣기에 좋습니다.</p>
+<p>마크다운을 HTML로 변환해 보여 주는 블로그나 문서라면 부모 요소에 <code>prose</code> 하나만 지정하세요. 문단과 목록 사이에 1줄씩 간격이 생겨 요소마다 여백을 줄 필요가 없습니다.</p>
 <example>
   <article class="prose">
     <h3>작은 제목</h3>
@@ -12,10 +12,10 @@
 </example>
 
 <h2 id="heading">제목</h2>
-<p><code>h1</code>부터 <code>h6</code>은 앞의 <code>#</code> 개수로 단계를 구분합니다. 글자 크기는 모두 같습니다.</p>
+<p>글자를 키울 수 없는 대신 마크다운처럼 <code>#</code>을 앞에 표시합니다. 개수가 하나면 <code>h1</code>, 여섯이면 <code>h6</code>입니다.</p>
 
 <h2 id="code">코드 블록</h2>
-<p><code>pre</code>는 테두리가 있는 상자로 그립니다. 안쪽 <code>code</code>에 <code>language-js</code>처럼 언어를 쓰면 제목으로 나옵니다. 문법 강조는 하지 않습니다.</p>
+<p><code>pre</code>에는 패널과 같은 테두리가 자동으로 생깁니다. 언어를 표시하려면 안쪽 <code>code</code>의 클래스를 <code>language-js</code> 형식으로 지정하세요. 이 값은 제목에만 쓰이며 문법에 따라 색을 입히지는 않습니다.</p>
 <code-block lang="html">
 <pre><code class="language-js">const a = 1</code></pre>
 </code-block>

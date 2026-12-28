@@ -1,5 +1,5 @@
 <h2 id="basic">기본</h2>
-<p>높이가 정해진 요소에 <code>scroll</code>을 씁니다. <code>panel</code>과 함께 쓰면 오른쪽 테두리에 스크롤 막대가 나옵니다.</p>
+<p>로그나 긴 목록을 한정된 자리에 보여 줄 때는 높이를 정하고 <code>scroll</code>을 지정합니다. <code>panel</code>이 함께 있으면 오른쪽 테두리가 스크롤 막대를 겸합니다. 휠을 굴리면 줄 단위로 이동하므로 글자가 반쯤 잘린 채 멈추지 않습니다.</p>
 <example>
   <ol class="panel scroll h-6 px-1" data-title="기록">
     <li>서버 시작</li><li>설정 읽기</li><li>데이터베이스 연결</li><li>작업 대기</li>
@@ -9,13 +9,13 @@
 
 <h2 id="height">높이를 정하는 방법</h2>
 <ul>
-  <li><code>h-N</code>으로 줄 수를 정합니다.</li>
-  <li><code>tui-screen</code> 안에서 <code>grow</code>로 남은 높이를 채웁니다.</li>
+  <li>항상 같은 크기로 두려면 <code>h-N</code>에 줄 수를 지정합니다.</li>
+  <li>창 크기를 따라가게 하려면 <code>tui-screen</code> 안에 두고 <code>grow</code>를 씁니다.</li>
 </ul>
-<p>높이가 정해지지 않으면 <code>scroll</code>은 아무 일도 하지 않고 내용이 모두 나옵니다.</p>
+<p>둘 중 하나도 없으면 상자가 내용만큼 늘어나서 <code>scroll</code>의 효과가 나타나지 않습니다.</p>
 
 <h2 id="position">위치 읽기와 바꾸기</h2>
-<p>원본 요소의 <code>scrollTop</code> 대신 <code>TUI.scrollTop</code>을 씁니다. 단위는 줄입니다.</p>
+<p>실제로 움직이는 것은 화면에 그린 복사본이라 원본의 <code>scrollTop</code>을 바꿔도 변화가 없습니다. 대신 <code>TUI.scrollTop</code>을 호출하세요. 픽셀이 아닌 줄 번호를 주고받습니다.</p>
 <code-block lang="js">
 const log = document.querySelector('#log')
 TUI.scrollTop(log)      // 현재 위치
