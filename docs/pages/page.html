@@ -1,0 +1,39 @@
+<h2 id="document">문서</h2>
+<p><code>tui</code>를 쓴 요소의 안쪽을 글자로 그립니다. 내용이 길면 페이지가 길어지고 브라우저의 스크롤을 씁니다.</p>
+<code-block lang="html">
+<body class="tui">
+  <main class="prose px-2 py-1 max-w-100 mx-auto">
+    <h1>제목</h1>
+    <p>본문</p>
+  </main>
+</body>
+</code-block>
+
+<h2 id="screen">화면을 채우는 앱</h2>
+<p><code>tui-screen</code>을 함께 쓰면 창 전체를 채웁니다. 이때 <code>grow</code>는 남은 높이를 채우고 <code>scroll</code>은 패널 안에서 스크롤합니다. 지금 보는 문서가 이 구조입니다.</p>
+<code-block lang="html">
+<body class="tui tui-screen">
+  <header class="panel px-1">내 앱</header>
+  <div class="row grow">
+    <nav class="panel scroll w-30" data-title="메뉴">...</nav>
+    <main class="panel scroll prose grow px-1" data-title="본문">...</main>
+  </div>
+  <footer class="bg-sel px-1">상태 줄</footer>
+</body>
+</code-block>
+
+<h2 id="part">페이지의 일부에 쓰기</h2>
+<p><code>body</code> 대신 원하는 요소에 <code>tui</code>를 쓰면 그 부분에 적용됩니다. 한 페이지에 여러 개를 두어도 됩니다.</p>
+<code-block lang="html">
+<p>평범한 문단</p>
+<div class="tui">
+  <section class="panel px-1" data-title="상태">정상</section>
+</div>
+</code-block>
+
+<h2 id="own-css">직접 작성한 CSS</h2>
+<p>화면은 Shadow DOM에 그리므로 페이지의 다른 CSS는 글자 화면에 적용되지 않습니다. 색은 <a href="theme.html">CSS 변수</a>로 바꾸고 배치는 클래스로 정합니다.</p>
+<p>문장 안의 요소에 쓴 <code>style</code> 속성은 예외입니다. 칸 폭을 바꾸지 않는 <code>color</code>, <code>background-color</code>, <code>font-weight</code>, <code>font-style</code>, <code>text-decoration-line</code>이 적용됩니다.</p>
+<example>
+  <p>글자를 <span style="color: tomato">토마토색</span>으로 바꿉니다.</p>
+</example>

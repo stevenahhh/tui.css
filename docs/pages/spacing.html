@@ -1,0 +1,28 @@
+<h2 id="padding">안쪽 여백</h2>
+<classes head="클래스|적용 위치">
+p-N|상하좌우
+px-N|왼쪽과 오른쪽
+py-N|위와 아래
+pt-N pr-N pb-N pl-N|위, 오른쪽, 아래, 왼쪽
+</classes>
+<example>
+  <div class="panel px-4 py-1">좌우 4칸, 위아래 1줄</div>
+</example>
+<p>한 줄의 높이가 한 칸 폭의 두 배보다 크므로 세로 1줄에는 가로 2칸 정도가 어울립니다. <code>p-1</code>보다 <code>px-2 py-1</code>이 고르게 보입니다.</p>
+
+<h2 id="margin">바깥 여백</h2>
+<p><code>p</code>를 <code>m</code>으로 바꾸면 바깥 여백이 됩니다. 위아래 여백은 서로 겹치지 않고 더해집니다.</p>
+<example>
+  <p>첫째 문단</p>
+  <p class="mt-1">위에 1줄을 띄운 문단</p>
+</example>
+
+<h2 id="auto">자동 여백</h2>
+<classes head="클래스|동작">
+mx-auto|가운데에 놓기, 폭을 함께 정해야 함
+ml-auto|오른쪽 끝에 놓기
+</classes>
+<example>
+  <div class="row"><span>왼쪽</span><span class="ml-auto">오른쪽</span></div>
+  <div class="panel w-20 mx-auto text-center">가운데</div>
+</example>

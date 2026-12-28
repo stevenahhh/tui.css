@@ -1,0 +1,58 @@
+<h2 id="tokens">색 이름</h2>
+<p>글자는 <code>text-</code>, 테두리는 <code>border-</code>를 앞에 씁니다. 배경은 <code>bg-sel</code>과 <code>bg-accent</code>가 있습니다.</p>
+<example>
+  <p>
+    <span class="text-hi">hi 강조</span>
+    <span class="text-dim">dim 보조</span>
+    <span class="text-line">line 선</span>
+    <span class="text-accent">accent 제목</span>
+    <span class="text-link">link 링크</span>
+  </p>
+  <p>
+    <span class="text-code">code 코드</span>
+    <span class="text-ok">ok 성공</span>
+    <span class="text-warn">warn 주의</span>
+    <span class="text-err">err 오류</span>
+  </p>
+</example>
+
+<h2 id="switch">테마 전환</h2>
+<p>기본은 어두운 테마입니다. <code>html</code> 요소의 <code>data-theme</code>을 <code>light</code>로 바꾸면 밝은 테마가 됩니다.</p>
+<code-block lang="html">
+<html data-theme="light">
+</code-block>
+<p>시스템 설정을 따르려면 화면을 그리기 전에 값을 정합니다. 아래 스크립트를 <code>tui.css</code>보다 먼저 둡니다.</p>
+<code-block lang="html">
+<script>
+  document.documentElement.dataset.theme =
+    matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+</script>
+</code-block>
+
+<h2 id="custom">색 바꾸기</h2>
+<p><code>tui.css</code>를 불러온 다음에 변수를 다시 정합니다.</p>
+<code-block lang="css">
+:root {
+  --tui-bg: #1a1b26;
+  --tui-fg: #c0caf5;
+  --tui-accent: #bb9af7;
+}
+:root[data-theme="light"] {
+  --tui-bg: #ffffff;
+  --tui-fg: #24292f;
+  --tui-accent: #6639ba;
+}
+</code-block>
+<classes head="변수|쓰는 곳">
+--tui-bg|배경
+--tui-fg|기본 글자, 스크롤 막대
+--tui-hi|굵은 글자, 선택한 항목
+--tui-dim|보조 글자, 패널 제목
+--tui-line|테두리와 구분선
+--tui-sel|버튼, 입력창, 선택한 항목의 배경
+--tui-accent|제목, 마우스를 올린 항목
+--tui-link|링크
+--tui-code|코드
+--tui-ok --tui-warn --tui-err|상태
+</classes>
+<p>글자와 배경의 명암비는 4.5:1 이상으로 맞추는 편이 좋습니다. 터미널에서는 기본 색을 쓰고 페이지에서 바꾼 변수는 적용하지 않습니다.</p>

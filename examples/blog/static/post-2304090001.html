@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>0xc190011f, 0x80888002, 0xC1900108 - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108" aria-current="">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="0xc190011f, 0x80888002, 0xC1900108"><header><p class="text-accent bold">0xc190011f, 0x80888002, 0xC1900108</p><p class="text-dim">2023-04-09</p><hr></header><h2>오류 상황</h2><ul>
+<li>Windows 업데이트에서 다운로드 오류: <code>0xc190011f</code></li>
+<li><code>C:\$WINDOWS.~BT\Sources\Panther</code>에서 <code>setupact.log</code> 로그파일 확인</li>
+</ul><pre><code class="language-text">2022-11-23 23:07:32, Info MOUPG Finalize: Remapping install error [0x80888002] -&gt; [0xC1900108] for telemetry.
+</code></pre><ul>
+<li><p><code>0x80888002</code>, <code>0xC1900108</code>, 게 섯거라</p>
+</li>
+<li><p>다시 한 번 위 경로에서 <code>setuperr.log</code> 로그파일 확인</p>
+</li>
+</ul><pre><code class="language-text">2022-11-23 23:07:31, Error CONX Windows::Compat::Appraiser::Utilities::ExtractResourceToFile (676):   Could not LoadLibrary to resource: [2].[gle=0x80070002]
+~~ &lt;모두 0x80888002 에러인 것 같으므로 중략&gt;
+2022-11-23 23:07:31, Error MOUPG CSetupManager::ExecuteDownlevelMode(574): Result = 0x80888002
+</code></pre><ul>
+<li><code>0x80888002</code> 네 이놈!!!!!!!!!!!!</li>
+</ul><h2>해결 방법 모음</h2><ul>
+<li><strong>공통</strong><ul>
+<li>VPN이 있다면 지우고 해볼 것. 잔재하는 VPN 드라이버도 모두 지워야 한다; 아래의 '오작동중인 드라이버 제거'로.</li>
+</ul>
+</li>
+<li><strong><code>0xc190011f</code>의 경우</strong> (<code>0xc1900101</code>과 유사)<ul>
+<li><code>devmgmt.msc</code>에서 오작동중인 드라이버 제거, 블루투스 등 주변 기기 제거<ul>
+<li><strong>드라이버 제거와 관련하여: Unsigned(서명되지 않은) 드라이버들을 제거해야 한다.</strong> 제거 방법은 하단 내용 참고.</li>
+</ul>
+</li>
+<li>MacType 해제, <code>C:\$WINDOWS.~BT</code> 제거.[^1]</li>
+</ul>
+</li>
+<li><strong><code>0x80888002</code>의 경우</strong><ul>
+<li><a href="https://github.com/AveYo/MediaCreationTool.bat/blob/main/bypass11/Skip_TPM_Check_on_Dynamic_Update.cmd" target="_blank" rel="noopener"><strong>이 명령어</strong></a> 사용.</li>
+</ul>
+</li>
+</ul><h2><strong>서명되지 않은 드라이버</strong> 제거 방법</h2><p>가끔 <code>bcdedit /set nointegritychecks</code> 명령어를 통해 서명되지 않은 드라이버들을 강제로 설치해 본 경험이 있을 것이다. 그런데 Windows 업데이트에서 이를 감지하여 오류를 뿜을 수 있다. 그렇기 때문에 제거해주는 것이 좋다.  </p><p><em><em>가끔 amdkmpfd.</em> 파일들이 블루스크린 등으로 골치 아프게 한다. 물론 본인도 이것이 오류임을 찾았다. 본인은 이를 기준으로 설명하겠다.</em>*  </p><p><code>Win + R</code>키를 통해 Run(실행) 실행, 그리고 <code>sigverif.exe</code>를 실행하면 다음과 같은 창이 뜬다.  </p><p><a href="https://stevenahhh.github.io/assets/images/230409_1/Screenshot%202023-04-09%20230039.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/230409_1/Screenshot%202023-04-09%20230039.png" alt="Run.exe"></a>
+<a href="https://stevenahhh.github.io/assets/images/230409_1/Screenshot%202023-04-09%20230308.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/230409_1/Screenshot%202023-04-09%20230308.png" alt="sigverif.exe"></a>  </p><p>여기선 그냥 Start를 눌러주면 알아서 검색한다.  </p><p><a href="https://stevenahhh.github.io/assets/images/230409_1/Screenshot%202023-04-09%20230424.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/230409_1/Screenshot%202023-04-09%20230424.png" alt="No violations on scanned drivers"></a>  </p><p>그런 드라이버를 설치한 적이 없거나 문제가 없다면 이렇게 뜬다. (영어긴 한데 대충 전부 디지털 서명이 됐다는 의미)  </p><p><a href="https://stevenahhh.github.io/assets/images/230409_1/0x0000007E-4.jpg" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/230409_1/0x0000007E-4.jpg" alt="AMD Drivers not digitally signed."></a>  </p><p>사진을 좀 빌리자면 위처럼 <code>amdkmpfd</code>라는 이름을 가진 여러 파일이 검색된다. 본인은 글을 쓰는 시점에 해결되었기 때문에 나오지 않았다.
+이는 <strong>AMD 그래픽카드 드라이버</strong>의 문제기 떄문에 보통 <strong>노트북 제조사가 제공하는 드라이버를 사용하지 않았을 때</strong> 나타난다고 한다. 본인도 그랬다.  </p><p>이를 제거하려면 그냥 제어판에 가서 <code>AMD Software</code>를 제거하면 되며, 제조사에서 공식적으로 제공하는 그래픽카드 드라이버로 다시 설치하자! 다음 사진은 레노버 공식 지원 사이트이다.  </p><p><a href="https://stevenahhh.github.io/assets/images/230409_1/lenovo-site.png" target="_blank" rel="noopener"><img src="https://stevenahhh.github.io/assets/images/230409_1/lenovo-site.png" alt="Lenovo support pages where you can download drivers for your Lenovo products"></a>  </p><hr><h2>sources, footnotes</h2><p>[^1]: <a href="https://answers.microsoft.com/zh-hans/insider/forum/all/windows-10-insider-preview/e7ae0ffd-6714-4d0b-9ab5-32dbc17ad55a" target="_blank" rel="noopener">https://answers.microsoft.com/zh-hans/insider/forum/all/windows-10-insider-preview/e7ae0ffd-6714-4d0b-9ab5-32dbc17ad55a</a>, 본인은 MacType를 이용중이었음.</p></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2304090001">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>

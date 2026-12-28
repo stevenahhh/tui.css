@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>마크다운 파서 + HTML 비주얼라이저 구현 - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현" aria-current="">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="마크다운 파서 + HTML 비주얼라이저 구현"><header><p class="text-accent bold">마크다운 파서 + HTML 비주얼라이저 구현</p><p>Stack이랑 Queue를 괜히 배우는 게 아니었다</p><p class="text-dim">2026-04-21</p><hr></header><p>이번에 자료구조 과제로 마크다운 파서를 하나 직접 만들었다.
+정확히는 <code>*italic*</code>이랑 <code>**bold**</code>만 처리하는 아주 작은 파서다.
+대신 범위를 줄인 만큼 흐름은 좀 제대로 보이게 짰다.</p><p>그냥 문자열 치환 두 번 하고 끝내는 것도 가능은 하다.
+근데 그러면 왜 Stack이 필요하고 Queue가 왜 끼는지가 잘 안 보인다.
+이번 건 그걸 일부러 드러내는 쪽으로 갔다.</p><p>입력 파일 이름을 CLI 인자로 받고, 마크다운을 HTML로 바꾼 다음, <code>.html</code> 파일로 저장하고 브라우저에서 바로 열리게 했다.
+작은 과제인데도 결과가 바로 눈에 보이니까 생각보다 덜 귀찮고, 테스트하기도 편했다.</p><h2>이번 구현 범위</h2><p>지원한 문법은 딱 두 개다.</p><ol>
+<li><code>*문자열*</code> → <code>&lt;em&gt;문자열&lt;/em&gt;</code></li>
+<li><code>**문자열**</code> → <code>&lt;strong&gt;문자열&lt;/strong&gt;</code></li>
+</ol><p>이 이상은 일부러 안 넣었다.
+헤더, 링크, 리스트, 코드블럭까지 손대기 시작하면 자료구조 과제라기보다 예외처리 지옥이 되기 때문이다.
+이번 목표는 “마크다운 전부 구현”이 아니라, <strong>파서 흐름을 직접 만드는 것</strong>에 더 가까웠다.</p><h2>파일 구성</h2><p>작업한 파일은 이렇게 나눴다.</p><pre><code class="language-text">data_structures.py
+markdown_parser.py
+main.py
+sample.md
+test_parser.py
+</code></pre><p><code>data_structures.py</code>에는 <code>Stack</code>, <code>Queue</code>를 따로 뒀고,
+<code>markdown_parser.py</code>에는 토큰화랑 파싱 로직을 넣었다.
+<code>main.py</code>는 입력 파일 받고 HTML 저장하고 브라우저 여는 쪽이다.</p><p>역할을 이렇게 쪼개두니까 어디가 잘못됐는지 찾기 편했다.
+작은 프로그램이어도 파일별 책임을 나눠두는 쪽이 덜 꼬인다.</p><h2>왜 Queue부터 쓰게 했나</h2><p>입력 문자열은 왼쪽부터 읽는다.
+그리고 한 번 읽은 토큰은 다시 뒤로 돌려보낼 이유가 없다.
+그래서 토크나이저 단계는 <code>Queue</code>가 제일 자연스러웠다.</p><p>문자열을 훑으면서 토큰을 만들고, 그걸 바로 <code>enqueue()</code> 하게 만들었다.</p><pre><code class="language-python">while index &lt; len(text):
+    if text[index:index + 2] == "**":
+        queue.enqueue(("MARKER", "**"))
+        index += 2
+    elif text[index] == "*":
+        queue.enqueue(("MARKER", "*"))
+        index += 1
+    else:
+        queue.enqueue(("TEXT", chunk))
+</code></pre><p>여기서 중요한 건 <code>**</code>를 먼저 보는 거다.
+이걸 안 하면 <code>**bold**</code>가 <code>*</code> 두 개로 찢어져서 파싱이 이상해진다.
+사소해 보이는데 이 순서 하나가 꽤 중요했다.</p><h2>parser는 Stack으로 상태를 봤다</h2><p>토큰을 <code>Queue</code>에 넣었으면, 파서는 그걸 앞에서부터 하나씩 <code>dequeue()</code> 하며 읽는다.
+이때 <code>TEXT</code>는 그냥 HTML 결과에 붙이면 된다.
+문제는 <code>*</code>, <code>**</code> 같은 마커다.</p><p>이 마커가 지금 여는 건지, 닫는 건지 판단해야 한다.
+그래서 <code>Stack</code>을 썼다.</p><pre><code class="language-python">token_type, token_value = queue.dequeue()
+
+if token_type == "TEXT":
+    output.append(escape_html(token_value))
+elif not stack.is_empty() and stack.peek() == token_value:
+    stack.pop()
+    output.append(closing_tag(token_value))
+else:
+    stack.push(token_value)
+    output.append(opening_tag(token_value))
+</code></pre><p>같은 타입의 마커가 스택 꼭대기에 있으면 닫는 태그,
+없으면 여는 태그로 처리했다.</p><p>이 방식이 좋은 이유는 단순하다.
+지금 열린 강조 상태를 문자열 전체에서 다시 찾지 않아도 된다.
+파서가 순서대로 읽고, 순서대로 상태를 쌓는다는 느낌이 훨씬 잘 살아난다.</p><h2>구현하면서 좋았던 점</h2><p>이번 구현은 문법이 많지 않아서 오히려 흐름이 더 잘 보였다.</p><ol>
+<li>문자열을 읽는다.</li>
+<li>토큰으로 쪼갠다.</li>
+<li><code>Queue</code>에 넣는다.</li>
+<li>파서가 <code>Queue</code>에서 꺼낸다.</li>
+<li>강조 상태는 <code>Stack</code>으로 관리한다.</li>
+<li>HTML 문자열을 만든다.</li>
+</ol><p>말 그대로 입력을 흘리고, 상태를 쌓고, 태그를 닫는 구조다.
+교과서에서 보던 Stack, Queue가 실제로 어디에 붙는지 감이 좀 왔다.</p><p>그리고 이번엔 <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> 같은 문자도 HTML escape 하게 넣었다.
+안 그러면 출력이 깨질 수 있어서 이건 그냥 바로 처리하는 게 맞았다.</p><h2>CLI로 파일 이름 받게 한 이유</h2><p>입력 파일은 하드코딩하지 않았다.
+실행할 때 파일 이름을 넘기도록 만들었다.</p><pre><code class="language-bash">python main.py sample.md
+</code></pre><p>이렇게 해두면 <code>sample.md</code> 말고 다른 파일도 바로 넣어서 테스트할 수 있다.
+과제 제출할 때도 실행 방법이 명확해서 덜 구질구질하다.</p><p>그리고 출력 파일은 입력 이름 기준으로 <code>.html</code> 확장자를 붙여 만들게 했다.
+<code>sample.md</code>를 넣으면 <code>sample.html</code>이 생기는 식이다.</p><h2>HTML 파일까지 바로 열리게 했다</h2><p>이 부분이 은근히 편했다.
+파싱 끝난 뒤 파일 저장만 하고 끝내지 않고, 기본 브라우저로 바로 열리게 붙였다.</p><pre><code class="language-python">output_path.write_text(html, encoding="utf-8")
+webbrowser.open(uri)
+</code></pre><p>작은 기능인데 확인 속도가 확 빨라진다.
+파일 탐색기 들어가서 더블클릭하고 새로고침하고 이걸 안 해도 되기 때문이다.
+이런 건 화려하진 않은데 작업 피로를 꽤 줄여준다.</p><h2>sample.md랑 test_parser.py</h2><p><code>sample.md</code>는 그냥 예제 파일이 아니라 수동 테스트용이었다.
+이탤릭, 볼드, 중첩 비슷한 케이스를 넣고 바로 눈으로 확인했다.</p><p><code>test_parser.py</code>도 따로 만들었다.
+여기서는 적어도 다음 같은 건 바로 체크하게 했다.</p><pre><code class="language-python">assert parse_markdown("*italic*") == "&lt;em&gt;italic&lt;/em&gt;"
+assert parse_markdown("**bold**") == "&lt;strong&gt;bold&lt;/strong&gt;"
+assert parse_markdown("hello *world*") == "hello &lt;em&gt;world&lt;/em&gt;"
+</code></pre><p>이런 테스트가 있으니까 토크나이저 순서 조금 건드려도 바로 티가 난다.
+눈으로만 보면 놓칠 수 있는 부분을 잡아주는 최소한의 안전장치 정도는 됐다.</p><h2>마무리</h2><p>기능만 보면 엄청 거창한 프로그램은 아니다.
+근데 작아서 오히려 파서 구조가 잘 보였다.</p><p>특히 이번엔 왜 <code>Queue</code>로 흘리고, 왜 <code>Stack</code>으로 상태를 보는지가 꽤 납득됐다.
+자료구조 시간에 배우는 게 괜히 나오는 건 아니었다.</p><p>다음에 범위를 더 넓히면 링크나 제목 같은 것도 붙일 수는 있겠지만,
+이번 과제에서는 여기까지가 제일 깔끔했다.
+작고, 보이고, 디버깅하기 쉬운 쪽.</p><hr><h2>sources, footnotes</h2><p>Source: 직접 작성한 <code>data_structures.py</code>, <code>markdown_parser.py</code>, <code>main.py</code>, <code>sample.md</code>, <code>test_parser.py</code></p></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2604210001">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>

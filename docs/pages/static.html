@@ -1,0 +1,28 @@
+<h2 id="why">왜 필요한가</h2>
+<p>터미널 브라우저는 페이지의 JavaScript를 실행하지 않습니다. 받은 HTML에 내용이 들어 있으면 준비할 것이 없습니다. 스크립트로 내용을 만드는 페이지는 정적 HTML을 따로 만들어 알려 줍니다.</p>
+
+<h2 id="alternate">터미널용 주소 알리기</h2>
+<p><code>head</code>에 한 줄을 넣습니다. <code>tui</code>는 이 주소를 대신 열고 웹 브라우저는 무시합니다.</p>
+<code-block lang="html">
+<link rel="alternate" type="text/html" media="tty" href="static/index.html">
+</code-block>
+
+<h2 id="generate">정적 HTML 만들기</h2>
+<p>사용하는 프레임워크에 정적 생성 기능이 있으면 그 결과를 쓰면 됩니다. 없으면 브라우저로 페이지를 열어 완성된 HTML을 저장합니다. 블로그 예제가 이 방법을 씁니다.</p>
+<ul>
+  <li><a href="{{repo}}/blob/main/scripts/build-blog.js">scripts/build-blog.js</a>가 모든 경로를 열어 저장합니다.</li>
+  <li><a href="{{repo}}/tree/main/examples/blog/static">examples/blog/static</a>에 결과가 있습니다.</li>
+</ul>
+<p>내용이 바뀌면 다시 만들어야 합니다.</p>
+
+<h2 id="check">확인하기</h2>
+<code-block lang="sh">
+tui ./index.html
+tui ./index.html | head -40
+</code-block>
+
+<h2 id="external">웹 브라우저로 열 링크</h2>
+<p>터미널에서 클릭했을 때 웹 브라우저로 열어야 하는 링크에는 <code>data-external</code>을 씁니다.</p>
+<code-block lang="html">
+<a href="https://example.com/demo" data-external>데모</a>
+</code-block>

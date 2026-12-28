@@ -9,8 +9,9 @@
   document.documentElement.dataset.theme =
     localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
 </script>
-<link rel="stylesheet" href="tui.css">
-<script src="tui.js"></script>
+<link rel="alternate" type="text/html" media="tty" href="static/index.html">
+<link rel="stylesheet" href="../../tui.css">
+<script src="../../tui.js"></script>
 <style>
   .live { display: flow-root; }
   .live > * { margin-block: 0 !important; }
@@ -129,6 +130,7 @@ const RELAY = `<script>{
 async function runDemo(frame) {
   const url = new URL(frame.getAttribute('src'), SITE)
   frame.removeAttribute('loading') // 화면에 보이기 전에 미리 읽어 둔다
+  frame.dataset.src = url.href
   if (url.origin !== SITE) { frame.src = url.href; return }
   frame.removeAttribute('src')
   try {
@@ -152,7 +154,7 @@ function inlineFrame(nodes, styles) {
   frame.style.height = '20px'
   frame.dataset.themed = ''
   frame.srcdoc = `<!DOCTYPE html><html style="${themeVars()}"><head><base href="${SITE}/" target="_blank">
-<style>@font-face { font-family: TUI; src: url("${new URL('fonts/tui-regular.woff2', document.baseURI)}") }
+<style>@font-face { font-family: TUI; src: url("${new URL('../../fonts/tui-regular.woff2', document.baseURI)}") }
 body { margin: 0; color: var(--tui-fg); font: 16px/20px TUI, monospace; } #root { display: flow-root; }
 img, video, canvas, svg { max-width: 100%; } a { color: var(--tui-link); }</style>
 ${styles.map(s => s.outerHTML).join('\n')}</head><body><div id="root">${html}</div>

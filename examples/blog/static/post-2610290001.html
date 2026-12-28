@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="UTF-8">
+<title>Recreating the KAIST Mobility Group hero slider - ahh</title>
+<body class="tui tui-screen">
+  <header class="panel row gap-1 px-1">
+    <a class="btn active" href="index.html" data-page="">ahh</a>
+    <a class="btn" href="about.html" data-page="about">About</a>
+    <a class="btn" href="portfolio.html" data-page="portfolio">Portfolio</a>
+    
+  </header>
+  <div class="row grow">
+    <nav class="panel scroll grow md:grow-0 md:w-52 hidden md:block" id="list" data-title="posts"><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2026</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2611140001.html" title="Two ASCII sketches">Two ASCII sketches<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2611140002.html" title="ASCII sketches, round two">ASCII sketches, round two<time class="end text-dim">11-14</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2610290001.html" title="Recreating the KAIST Mobility Group hero slider" aria-current="">Recreating the KAIST Mobility Group hero slider<time class="end text-dim">10-29</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030001.html" title="uv 설치방법">uv 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030002.html" title="OpenCode 설치방법">OpenCode 설치방법<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2605030003.html" title="Windows 터미널 명령어">Windows 터미널 명령어<time class="end text-dim">05-03</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604300001.html" title="마크다운 파서">마크다운 파서<time class="end text-dim">04-30</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604210001.html" title="마크다운 파서 + HTML 비주얼라이저 구현">마크다운 파서 + HTML 비주얼라이저 구현<time class="end text-dim">04-21</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2604110001.html" title="Pretext 적용">Pretext 적용<time class="end text-dim">04-11</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2024</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2024-12-10-audioengineering.html" title="그냥 음향공학 공부">그냥 음향공학 공부<time class="end text-dim">12-10</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2405260001.html" title="VSCode에서 GCC 이용하기">VSCode에서 GCC 이용하기<time class="end text-dim">05-26</time></a><a class="item px-1 pb-1 md:pb-0" href="post-2024-05-16-FasterRCNN.html" title="그냥 인공지능 공부">그냥 인공지능 공부<time class="end text-dim">05-16</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2023</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2304090001.html" title="0xc190011f, 0x80888002, 0xC1900108">0xc190011f, 0x80888002, 0xC1900108<time class="end text-dim">04-09</time></a></section><section class="pb-1"><div class="row gap-1 px-1 pb-1 md:pb-0"><b class="text-accent">2022</b><hr class="grow"></div><a class="item px-1 pb-1 md:pb-0" href="post-2210010001.html" title="2021 Oct 3">2021 Oct 3<time class="end text-dim">10-01</time></a></section></nav>
+    <article class="panel scroll prose measure-80 grow px-1 py-1 md:px-3" id="reader" data-title="Recreating the KAIST Mobility Group hero slider"><header><p class="text-accent bold">Recreating the KAIST Mobility Group hero slider</p><p>photos sliding through a wall of glass tiles</p><p class="text-dim">2026-10-29</p><hr></header><p>The <a href="https://kaistmobilitygroup.com/" target="_blank" rel="noopener">KAIST Mobility Group</a> homepage opens with a big photo slider.
+When you hit the arrow, the photo doesn't just fade. It gets pushed sideways, smeared, and the next photo slides in from the other side.
+I wanted to know how that works, so I took it apart and rebuilt it here.</p><p>I didn't copy it one to one, though. Two things are different on purpose:</p><ul>
+<li>The original smears the photo through a mosaic of random triangles, like shattered glass. Mine uses square tiles instead, closer to a wall of glass blocks.</li>
+<li>The original also animates the title letter by letter and blocks the arrows until that animation is over. I dropped the text effects and made the transition interruptible. Click "next" five times in a row and the image keeps sliding, it never restarts.</li>
+</ul><p>Here it is. Click the arrows (spam them, that's the point), drag the photo sideways, or leave it alone and it moves on every 20 seconds.
+The photos are the Chungking Express stills from my portfolio page.</p><div class="panel wide max-w-122" data-title="KAIST Mobility Group style photo slider"><iframe src="https://stevenahhh.github.io/assets/kmg_slider/index.html" title="KAIST Mobility Group style photo slider"></iframe></div><h2>What the original is built with</h2><p>The site runs WordPress with a paid theme called <code>blackdsn</code>.
+The slider widget is <code>dsn_slider_project_three</code>, and its markup carries these attributes:</p><pre><code class="language-html">&lt;div class="main-slider ... dsn-webgl"
+  data-dsn-option='{"direction":"horizontal","autoplay":{"delay":20000}, ...}'
+  data-dsn-webgl='{"displacement":".../displacement/1.jpg","intensity":-2,"speed_in":1,"speed_out":1.2}'&gt;
+</code></pre><p>The interesting part is the <code>dsn-webgl</code> class.
+Reading the theme scripts (<code>custom.js</code> and <code>dsn-grid.min.js</code>), the setup looks like this:</p><ul>
+<li>Swiper keeps track of which slide is active. It doesn't actually show the photos, its container sits at <code>opacity: 0</code>.</li>
+<li>The photos come from a single Three.js canvas: one full-screen plane with a shader that blends two photos.</li>
+<li>Titles are split into one <code>&lt;span&gt;</code> per letter with Splitting.js and animated with a GSAP timeline.</li>
+<li>The "previous/next slide" labels at the bottom are two more Swiper instances using the <code>parallax</code> option.</li>
+</ul><p>That's five libraries: jQuery, Swiper, Three.js, GSAP and Splitting.
+I didn't want to pull all of that into one blog post, so my version is plain HTML, CSS and JS with no dependencies.
+WebGL is built into the browser, so I talked to it directly instead of going through Three.js.</p><h2>The transition: a displacement shader</h2><p>This is where the look comes from.
+<code>dsn-grid.min.js</code> has a module called <code>WebGLDistortionHoverEffects</code>, and this is its fragment shader (horizontal mode):</p><pre><code class="language-glsl">vec2 uv = (vUv - vec2(0.5)) * resolution.zw + vec2(0.5);
+vec4 d = texture2D(disp, uv);
+
+vec2 distortedPosition  = vec2(uv.x + dispFactor * (d.r * effectFactor), uv.y);
+vec2 distortedPosition2 = vec2(uv.x - (1.0 - dispFactor) * (d.r * effectFactor), uv.y);
+
+vec4 t1 = texture2D(texture1, distortedPosition);
+vec4 t2 = texture2D(texture2, distortedPosition2);
+gl_FragColor = mix(t1, t2, dispFactor);
+</code></pre><p>It's simpler than it looks.
+<code>disp</code> is a grayscale texture. Every pixel shifts the photo along x by its brightness (<code>d.r</code>).
+As <code>dispFactor</code> goes from 0 to 1, the outgoing photo gets pushed further and further, and the incoming one starts pushed the other way and settles back into place.
+<code>mix</code> blends the two, so halfway through you see both photos broken up and offset against each other.</p><p><code>effectFactor</code> comes from <code>intensity: -2</code> in the config.
+That's a big number. A pixel with brightness 0.5 gets pushed by a full screen width, so early in the transition the original photo is barely recognizable.</p><p>The first line, <code>resolution.zw</code>, is the shader version of CSS <code>object-fit: cover</code>.
+It compares the canvas aspect ratio with the photo's and crops whatever doesn't fit.</p><pre><code class="language-js">const imageAspect = image.naturalHeight / image.naturalWidth
+const cover = height / width &gt; imageAspect
+  ? [(width / height) * imageAspect, 1]
+  : [1, height / width / imageAspect]
+</code></pre><p>I kept this shader exactly as it is. Everything else I changed is about what goes into it.</p><h2>Squares instead of triangles</h2><p>The shape of the effect lives entirely in the displacement texture, not in the shader.
+The original uses <code>displacement/1.jpg</code>, a 527×336 image of small triangles with random gray values.
+Each triangle is one flat gray, so the whole piece of photo under it moves by the same amount, and its neighbors move by different amounts. That's why it looks like looking through broken glass: every shard bends the picture its own way.</p><p>I kept that idea and only changed the shape of the pieces to squares.
+Measuring the original texture, its brightness averages about 115 out of 255. Most of it is mid-gray, a fifth is dark, and roughly one piece in ten is almost white. Those bright pieces are the ones that jump furthest during the transition.
+My texture copies that distribution on a 48 × 30 grid of 11px squares:</p><pre><code class="language-js">const gray = () =&gt; {
+  const pick = random()
+  if (pick &lt; 0.7) return 75 + random() * 80
+  if (pick &lt; 0.9) return 26 + random() * 50
+  return 205 + random() * 30
+}
+
+for (let row = 0; row &lt; TILE_ROWS; row += 1) {
+  for (let column = 0; column &lt; TILE_COLUMNS; column += 1) {
+    const value = Math.round(gray())
+    context.fillStyle = `rgb(${value},${value},${value})`
+    context.fillRect(column * cell, row * cell, cell, cell)
+  }
+}
+</code></pre><p><code>random()</code> is a small seeded generator, so the pattern is the same on every load.
+With squares the transition reads less like shattered glass and more like glass blocks. The edges line up into a grid, and each tile shows its own little offset copy of the photo.</p><p>I also tried vertical ribs (fluted glass) on the way here. The trick there is a brightness ramp inside each rib, so the strip gets compressed like a lens instead of just shifted. It worked, but I liked the tiles better. Either way the shader stays the same, and only the texture changes.</p><h2>Plugging WebGL in directly</h2><p>Three.js wasn't doing much here.
+One rectangle that covers the screen (two triangles), four textures (three photos and the tile map), and a handful of uniforms.
+The vertex shader skips the camera and writes clip coordinates straight away:</p><pre><code class="language-glsl">attribute vec2 position;
+varying vec2 vUv;
+void main() {
+  vUv = position * 0.5 + 0.5;
+  gl_Position = vec4(position, 0.0, 1.0);
+}
+</code></pre><p>After that it's just uploading the photos with <code>gl.createTexture()</code> and calling <code>drawArrays</code> once per frame with a new <code>dispFactor</code>.
+The canvas is sized with <code>devicePixelRatio</code> so it stays sharp on retina screens.
+If WebGL isn't available, it falls back to crossfading three <code>&lt;img&gt;</code> tags with the same progress value.</p><h2>Making it interruptible</h2><p>In the original, each click starts a fresh 1.6 second tween from <code>dispFactor = 0</code> with an expo-out curve, and the arrows are locked while the title animation runs.
+Click twice quickly and the second click either does nothing or snaps the image back to the start of a new tween.</p><p>I threw that out and described the whole slider with one number, <code>position</code>.
+<code>0</code> is slide 1, <code>1</code> is slide 2, and <code>1.4</code> means 40% of the way from slide 2 to slide 3.
+Rendering just reads the two slides around <code>position</code> and uses the fractional part as <code>dispFactor</code>:</p><pre><code class="language-js">function render() {
+  const base = Math.floor(position)
+  renderer.draw(wrap(base), wrap(base + 1), position - base)
+  showSlide(wrap(Math.round(position)))
+}
+</code></pre><p>Clicks never touch <code>position</code>. They only move <code>target</code> by one.
+Every frame, <code>position</code> closes a fixed fraction of the gap to <code>target</code>:</p><pre><code class="language-js">const EASE_RATE = (10 * Math.LN2) / 1.6
+
+const remaining = target - position
+position += remaining * (1 - Math.exp(-EASE_RATE * seconds))
+</code></pre><p>This is the original easing in disguise.
+GSAP's <code>expo.out</code> is <code>1 - 2^(-10p)</code>, and with a 1.6 second duration that's the same curve as <code>1 - e^(-4.33t)</code>, which is what closing the gap at a constant rate gives you.
+So a single click moves exactly like the original: fast at first, then a long soft landing.</p><p>The difference shows up when you click again mid-transition.
+The original restarts its tween from zero. Here the curve simply continues from wherever <code>position</code> is, now aimed at a target one slide further away.
+The gap gets bigger, so the motion speeds up again, and then it settles the same way. Queue three slides and it still lands in about 1.6 seconds, because the speed scales with the distance left.
+Nothing ever resets, so extra clicks just bend the motion. You can't break it by clicking.</p><p>I did try a constant-speed (linear) version first. It handled spam-clicking fine, but every transition started and stopped abruptly. The exponential version keeps the same interruptibility and gets the original feel back.</p><p><code>position</code> isn't wrapped, it keeps growing past the last slide, and <code>wrap()</code> maps it back onto the three photos. That's why the loop from slide 3 back to slide 1 looks the same as any other step.
+Going backwards also falls out naturally: moving from 1.0 to 0.0 runs the same blend in reverse.</p><p>Dragging uses the same number.
+While you drag, <code>position</code> follows your pointer (one full container width equals one slide).
+When you let go, it rounds to the nearest slide, or moves on to the next one if you flicked quickly, and the same easing finishes the job.</p><h2>Text and the bottom bar</h2><p>The title and description now just swap at the halfway point of the transition, with a plain 0.4 second opacity fade.
+The labels in the bottom bar show the previous and next slide titles and update at the same moment.</p><p>The rest of the layout follows the original's computed styles:</p><ul>
+<li>The slider padding is 90px top and bottom and 100px left and right (40px on tablets, 0 on phones), and the photo sits inside that.</li>
+<li>The lower half of the section has a black-to-gray gradient, and <code>box-shadow: 1px 0 31px 45px #101010</code> blurs out the bottom edge of the photo so it melts into the dark band.</li>
+<li>The title uses Excon 500 at 95px, oblique. The original loads it from Fontshare, which is free, so I did the same.</li>
+<li>The <code>01 / 3</code> counter is stretched with <code>scaleX(1.5)</code> and clipped with <code>clip-path: inset(0 0 0 20%)</code>. The half-missing "0" is the original design, not a bug. The arrow circles are clipped the same way.</li>
+<li>Each slide puts its own black overlay over the photo (20% or 50%), taken from the original <code>data-overlay</code> values.</li>
+</ul><p>The post column on this blog is narrow, so the demo lives in an iframe.
+Inside the iframe the height is derived from the width instead of <code>100vh</code>, and it's reported to the parent page with <code>postMessage</code>.
+The mouse wheel only reacts to horizontal scrolling. The original also listens to vertical scrolling, but embedded in the middle of a post that turns every scroll into a slide change.</p><h2>Takeaways</h2><p>I expected a WebGL slider to be a lot of code.
+The shader is about ten lines. Almost the entire look comes from one grayscale texture, and swapping triangles for squares changed the whole feel without touching the shader at all.
+The bigger change ended up being the motion. Treating the slider as one number that chases a target was less code than the original's timeline, and it's what makes rapid clicking feel smooth.
+The code is in <a href="https://github.com/stevenahhh/stevenahhh.github.io/tree/main/assets/kmg_slider" target="_blank" rel="noopener"><code>/assets/kmg_slider/</code></a>.</p></article>
+  </div>
+  <footer class="row bg-sel px-1">
+    <a id="source" target="_blank" rel="noopener" href="https://stevenahhh.github.io/post.html?id=2610290001">원본 페이지</a>
+    <span class="ml-auto text-dim">© 2024 ahh</span>
+  </footer>
+
+
+
+
+
+</body>
+</html>
