@@ -37,7 +37,7 @@
 .v { display: inline-block; transform: scaleY(1.25); }
 .n { display: inline-block; height: var(--tui-row); vertical-align: top; text-align: center; overflow: hidden; }
 .icon { text-align: left; }
-.pane { overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.pane { overflow: hidden auto; scrollbar-width: none; overscroll-behavior: auto contain; }
 .pane::-webkit-scrollbar { display: none; }
 .thumb { color: var(--tui-fg); background: var(--tui-bg); }
 .track { position: absolute; cursor: pointer; touch-action: none; }

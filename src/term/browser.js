@@ -9,6 +9,8 @@ import { THEMES } from './theme.js'
 import { open } from './tty.js'
 
 const WHEEL = 3
+/* Sideways wheel events that count as a swipe, and the pause in ms that ends one */
+const SWIPE = 6, SWIPE_END = 250
 
 /* A cell is 8px wide on the web. Keep that width so images take the same number of cells, and use the real cell ratio for height */
 const context = (cols, ratio, image) => ({ w: 8, h: 8 * ratio, cols, styles: new Map(), image, live: () => 1 })
@@ -44,6 +46,7 @@ export class Browser {
   loading = null
   hover = null
   pressed = null
+  swiped = { count: 0, time: 0 }
   notice = ''
 
   get page() { return this.history[this.index] }
@@ -145,7 +148,11 @@ export class Browser {
 
   mouse({ button, x, y, down }) {
     const hit = this.grid?.at(x, y)?.hit ?? null
+    // Side buttons of a mouse
+    if (button & 128) return down && this.move(button & 1 ? 1 : -1)
+    if ((button & 66) === 66) return this.swipe(button & 1 ? 1 : -1)
     if (button & 64) {
+      this.swiped.count = 0
       const pane = this.paneAt(x, y)
       if (pane) this.scrollBy(pane, button & 1 ? WHEEL : -WHEEL)
       return
@@ -166,6 +173,16 @@ export class Browser {
     const pressed = this.pressed
     this.pressed = this.drag = null
     if (pressed && pressed === hit) this.activate(hit)
+  }
+
+  /* One swipe moves one page, however long it is */
+  swipe(step) {
+    const now = performance.now(), last = this.swiped
+    const fresh = now - last.time > SWIPE_END
+    this.swiped = { count: (fresh ? 0 : last.count) + step, time: now, done: !fresh && last.done }
+    if (this.swiped.done || Math.abs(this.swiped.count) < SWIPE) return
+    this.swiped.done = true
+    this.move(step)
   }
 
   dragBar(y) { this.scrollTo(this.drag, topFromThumb(this.drag.h, this.drag.total, y - this.drag.y)) }

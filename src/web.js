@@ -151,7 +151,8 @@ function scroll(ctx, { node, h, total, kids }) {
 
   let rest = 0
   pane.addEventListener('wheel', e => {
-    if (e.ctrlKey || total <= h) return
+    // Leave sideways swipes to the browser, which uses them to go back and forward
+    if (e.ctrlKey || total <= h || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return
     e.preventDefault()
     rest += e.deltaMode ? e.deltaY * ctx.h : e.deltaY
     const lines = Math.trunc(rest / ctx.h)
@@ -272,7 +273,20 @@ function mount(host) {
     if (found.pane) { tops.set(found.pane.node, found.y); schedule() }
     else scrollTo(0, scrollY + root.getBoundingClientRect().top + found.y * ctx.h)
   }
-  addEventListener('hashchange', reveal)
+  // Position to return to when the user goes back from a #id link
+  const left = new Map()
+  let leaving = false
+  const leave = src => {
+    const target = src.matches('a[href]') && src.href.split('#')[0] === location.href.split('#')[0] && anchor(document, src.hash)
+    const pane = target && host.contains(target) && locateElement(main.view, target)?.pane
+    leaving = !!pane && src.hash !== location.hash
+    if (leaving) left.set(location.hash, [pane.node, tops.get(pane.node) ?? 0])
+  }
+  addEventListener('hashchange', () => {
+    const back = !leaving && left.get(location.hash)
+    leaving = false
+    if (back) { tops.set(...back); schedule() } else reveal()
+  })
 
   const changes = new MutationObserver(records => {
     if (records.some(r => !(r.target.nodeType === Node.ELEMENT_NODE ? r.target : r.target.parentElement)?.closest('[slot^=tui-]'))) schedule()
@@ -292,9 +306,11 @@ function mount(host) {
     if (!src) return
     e.preventDefault()
     e.stopPropagation()
+    leave(src)
     const followed = src.dispatchEvent(new MouseEvent('click', {
       bubbles: true, cancelable: true, view: window, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey,
     }))
+    if (!followed) leaving = false
     // Clicking the same #id again does not fire hashchange
     if (followed && src.hash && src.href === location.href) reveal()
   })
@@ -316,6 +332,8 @@ function mount(host) {
   root.addEventListener('touchstart', () => { touching = true; hold() }, { passive: true })
   for (const type of ['touchend', 'touchcancel'])
     addEventListener(type, e => { if (!e.touches.length) { touching = false; release(300) } }, { capture: true, passive: true })
+  // A swipe back can leave the page before touchend; the page may return from the back/forward cache
+  addEventListener('pageshow', () => { touching = false; release(0) })
   // The browser may send click some time after the finger or button is lifted
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => release(300), true)
   root.addEventListener('click', () => release(0))
