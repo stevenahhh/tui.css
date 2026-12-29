@@ -21,8 +21,8 @@ Save this as an HTML file and open it in a browser. There is no build step.
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/stevenahhh/tui.css@v0.1.2/tui.css">
-  <script src="https://cdn.jsdelivr.net/gh/stevenahhh/tui.css@v0.1.2/tui.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/stevenahhh/tui.css@v0.1.3/tui.css">
+  <script src="https://cdn.jsdelivr.net/gh/stevenahhh/tui.css@v0.1.3/tui.js"></script>
 </head>
 <body class="tui">
   <section class="panel px-1" data-title="hello">Hello TUI</section>

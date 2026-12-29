@@ -1,4 +1,4 @@
-/*! tui.css v0.1.2 | MIT | Generated from src/. Do not edit */
+/*! tui.css v0.1.3 | MIT | Generated from src/. Do not edit */
 (() => {
 
   // src/anchor.js
@@ -720,7 +720,7 @@
     });
     let rest = 0;
     pane.addEventListener("wheel", (e) => {
-      if (e.ctrlKey || total <= h)
+      if (e.ctrlKey || total <= h || Math.abs(e.deltaX) >= Math.abs(e.deltaY))
         return;
       e.preventDefault();
       rest += e.deltaMode ? e.deltaY * ctx.h : e.deltaY;
@@ -878,7 +878,24 @@
       } else
         scrollTo(0, scrollY + root.getBoundingClientRect().top + found.y * ctx.h);
     };
-    addEventListener("hashchange", reveal);
+    const left = new Map;
+    let leaving = false;
+    const leave = (src) => {
+      const target = src.matches("a[href]") && src.href.split("#")[0] === location.href.split("#")[0] && anchor(document, src.hash);
+      const pane = target && host.contains(target) && locateElement(main.view, target)?.pane;
+      leaving = !!pane && src.hash !== location.hash;
+      if (leaving)
+        left.set(location.hash, [pane.node, tops.get(pane.node) ?? 0]);
+    };
+    addEventListener("hashchange", () => {
+      const back = !leaving && left.get(location.hash);
+      leaving = false;
+      if (back) {
+        tops.set(...back);
+        schedule();
+      } else
+        reveal();
+    });
     const changes = new MutationObserver((records) => {
       if (records.some((r) => !(r.target.nodeType === Node.ELEMENT_NODE ? r.target : r.target.parentElement)?.closest("[slot^=tui-]")))
         schedule();
@@ -902,6 +919,7 @@
         return;
       e.preventDefault();
       e.stopPropagation();
+      leave(src);
       const followed = src.dispatchEvent(new MouseEvent("click", {
         bubbles: true,
         cancelable: true,
@@ -911,6 +929,8 @@
         shiftKey: e.shiftKey,
         altKey: e.altKey
       }));
+      if (!followed)
+        leaving = false;
       if (followed && src.hash && src.href === location.href)
         reveal();
     });
@@ -949,6 +969,10 @@
           release(300);
         }
       }, { capture: true, passive: true });
+    addEventListener("pageshow", () => {
+      touching = false;
+      release(0);
+    });
     for (const type of ["pointerup", "pointercancel"])
       addEventListener(type, () => release(300), true);
     root.addEventListener("click", () => release(0));
