@@ -220,11 +220,13 @@ function mount(host) {
   let styled = false
   shadow.append(el('link', '', { rel: 'stylesheet', href: sheet, onload() { styled = true; schedule() } }), root)
   host.lives = new Map()
-  let ctx = null, main = null, queued = false, composing = false, pressed = false
+  let ctx = null, main = null, queued = false, composing = false
+  let held = false, touching = false, missed = false, timer = 0
 
   const draw = () => {
     queued = false
-    if (composing || pressed || !styled) return
+    if (composing || held || !styled) { missed = true; return }
+    missed = false
     const css = getComputedStyle(host)
     const cw = parseFloat(css.fontSize) / 2, ch = parseFloat(css.lineHeight)
     const cols = Math.floor(host.clientWidth / cw)
@@ -303,10 +305,22 @@ function mount(host) {
   root.addEventListener('compositionstart', () => { composing = true })
   root.addEventListener('compositionend', () => { composing = false; schedule() })
 
-  // Redrawing while a button is held would replace it, and click would not fire
-  root.addEventListener('pointerdown', () => { pressed = true })
-  for (const type of ['pointerup', 'pointercancel'])
-    addEventListener(type, () => { if (pressed) setTimeout(() => { pressed = false; schedule() }) }, true)
+  // Replacing an element ends the click or touch scroll that started on it, so wait until the gesture is over
+  const hold = () => { held = true; clearTimeout(timer) }
+  const release = delay => {
+    if (!held || touching) return
+    clearTimeout(timer)
+    timer = setTimeout(() => { held = false; if (missed) schedule() }, delay)
+  }
+  root.addEventListener('pointerdown', hold)
+  root.addEventListener('touchstart', () => { touching = true; hold() }, { passive: true })
+  for (const type of ['touchend', 'touchcancel'])
+    addEventListener(type, e => { if (!e.touches.length) { touching = false; release(300) } }, { capture: true, passive: true })
+  // The browser may send click some time after the finger or button is lifted
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => release(300), true)
+  root.addEventListener('click', () => release(0))
+  // Momentum scrolling goes on after the finger is lifted
+  for (const target of [root, window]) target.addEventListener('scroll', () => release(200), { capture: true, passive: true })
 
   hosts.add({ host, schedule })
   schedule()

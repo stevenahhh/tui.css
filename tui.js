@@ -1,4 +1,4 @@
-/*! tui.css v0.1.1 | MIT | Generated from src/. Do not edit */
+/*! tui.css v0.1.2 | MIT | Generated from src/. Do not edit */
 (() => {
 
   // src/anchor.js
@@ -805,11 +805,15 @@
       schedule();
     } }), root);
     host.lives = new Map;
-    let ctx = null, main = null, queued = false, composing = false, pressed = false;
+    let ctx = null, main = null, queued = false, composing = false;
+    let held = false, touching = false, missed = false, timer = 0;
     const draw = () => {
       queued = false;
-      if (composing || pressed || !styled)
+      if (composing || held || !styled) {
+        missed = true;
         return;
+      }
+      missed = false;
       const css = getComputedStyle(host);
       const cw = parseFloat(css.fontSize) / 2, ch = parseFloat(css.lineHeight);
       const cols = Math.floor(host.clientWidth / cw);
@@ -919,17 +923,37 @@
       composing = false;
       schedule();
     });
-    root.addEventListener("pointerdown", () => {
-      pressed = true;
-    });
+    const hold = () => {
+      held = true;
+      clearTimeout(timer);
+    };
+    const release = (delay) => {
+      if (!held || touching)
+        return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        held = false;
+        if (missed)
+          schedule();
+      }, delay);
+    };
+    root.addEventListener("pointerdown", hold);
+    root.addEventListener("touchstart", () => {
+      touching = true;
+      hold();
+    }, { passive: true });
+    for (const type of ["touchend", "touchcancel"])
+      addEventListener(type, (e) => {
+        if (!e.touches.length) {
+          touching = false;
+          release(300);
+        }
+      }, { capture: true, passive: true });
     for (const type of ["pointerup", "pointercancel"])
-      addEventListener(type, () => {
-        if (pressed)
-          setTimeout(() => {
-            pressed = false;
-            schedule();
-          });
-      }, true);
+      addEventListener(type, () => release(300), true);
+    root.addEventListener("click", () => release(0));
+    for (const target of [root, window])
+      target.addEventListener("scroll", () => release(200), { capture: true, passive: true });
     hosts.add({ host, schedule });
     schedule();
   }

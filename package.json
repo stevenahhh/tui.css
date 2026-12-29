@@ -1,6 +1,6 @@
 {
   "name": "tui.css",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Text-only TUI styling with HTML classes, for the web and the terminal.",
   "type": "module",
   "license": "MIT",
